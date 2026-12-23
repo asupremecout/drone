@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafetyV2 飞控调试架调参台</title>
+<style>
+  :root {
+    --bg: #0c1118;
+    --panel: #141c26;
+    --panel2: #1b2533;
+    --border: #263447;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    --pitch: #38bdf8;
+    --roll: #fb923c;
+    --yaw: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    background: #0f1620ee; backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { font-size: 15px; font-weight: 700; color: var(--accent); margin-right: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--panel2); border: 1px solid var(--border);
+    font-size: 12px; font-weight: 600;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .dot.warn { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+  .dot.err { background: var(--err); box-shadow: 0 0 8px var(--err); }
+  .spacer { flex: 1; }
+  .btn {
+    padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); cursor: pointer;
+    font-size: 12px; font-weight: 600; transition: 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); color: #fff; }
+  .btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .btn.primary:hover { background: #0369a1; }
+  .btn.success { background: #15803d; border-color: #22c55e; color: #fff; }
+  .btn.warn { background: #92400e; border-color: #f59e0b; color: #fff; }
+  .btn.sm { padding: 3px 7px; font-size: 11px; border-radius: 5px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 14px 16px 32px; display: grid; gap: 14px; }
+  .row-top { display: grid; grid-template-columns: 1.75fr 1fr; gap: 14px; }
+  @media (max-width: 980px) { .row-top { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .card-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .card-title { font-size: 13px; font-weight: 700; color: #cbd5e1; letter-spacing: 0.3px; }
+
+  /* Attitude Canvas */
+  .att-readouts { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .att-box {
+    flex: 1; min-width: 110px; padding: 6px 10px; border-radius: 7px;
+    background: var(--panel2); border-left: 3px solid var(--accent);
+  }
+  .att-box.roll { border-left-color: var(--roll); }
+  .att-box.yaw { border-left-color: var(--yaw); }
+  .att-lbl { font-size: 11px; color: var(--muted); }
+  .att-val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  canvas#scope {
+    width: 100%; height: 220px; display: block;
+    background: #0a0f16; border: 1px solid var(--border); border-radius: 7px;
+  }
+
+  /* Motors & Sticks */
+  .bar-row { display: grid; grid-template-columns: 44px 1fr 48px; align-items: center; gap: 8px; margin: 6px 0; }
+  .bar-bg { height: 14px; background: #0a0f16; border-radius: 4px; border: 1px solid var(--border); overflow: hidden; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0ea5e9, #22c55e); transition: width 0.1s; }
+  .bar-fill.stick { background: linear-gradient(90deg, #6366f1, #38bdf8); }
+  .mono { font-family: Consolas, "Cascadia Mono", monospace; font-variant-numeric: tabular-nums; }
+
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px;
+  }
+  .stat-item {
+    background: var(--panel2); border-radius: 6px; padding: 6px 8px;
+    font-size: 11px; color: var(--muted);
+  }
+  .stat-item b { display: block; color: var(--text); font-size: 13px; margin-top: 1px; }
+
+  /* PID Grid */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 12px; background: var(--panel2); border-radius: 8px;
+    margin-bottom: 12px; border: 1px solid var(--border);
+  }
+  .pid-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 1080px) { .pid-sections { grid-template-columns: 1fr; } }
+
+  .axis-card {
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+  }
+  .axis-hd { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+  .param-row {
+    display: grid; grid-template-columns: 92px 1fr 78px auto;
+    align-items: center; gap: 6px; margin: 6px 0;
+  }
+  .param-row label { font-size: 12px; color: #cbd5e1; }
+  .param-row input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .param-row input[type=number] {
+    width: 78px; padding: 4px 6px; border-radius: 5px;
+    background: #0a0f16; color: var(--text);
+    border: 1px solid var(--border); font-family: Consolas, monospace; font-size: 12px;
+  }
+  .param-row input[type=number].dirty { border-color: var(--warn); background: #261d0e; }
+  .step-btns { display: inline-flex; gap: 3px; }
+
+  .zero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 800px) { .zero-grid { grid-template-columns: 1fr; } }
+
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 99;
+    padding: 10px 16px; border-radius: 8px; font-weight: 600;
+    background: #1e293b; border: 1px solid var(--accent); color: #fff;
+    box-shadow: 0 8px 24px #0008; opacity: 0; transform: translateY(10px);
+    transition: 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.ok { border-color: var(--ok); background: #052e16; }
+  .toast.err { border-color: var(--err); background: #450a0a; }
+
+  .modal-bg {
+    display: none; position: fixed; inset: 0; z-index: 50;
+    background: #000a; align-items: center; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: min(680px, 92vw); background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  textarea.codebox {
+    width: 100%; height: 320px; margin: 10px 0; padding: 10px;
+    background: #0a0f16; color: #a5f3fc; border: 1px solid var(--border);
+    border-radius: 6px; font-family: Consolas, monospace; font-size: 12px;
+  }
+  select, input.txt {
+    padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: #0a0f16; color: var(--text); font-size: 12px;
+  }
+  .hint { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">SafetyV2 调试架调参台</div>
+  <div class="pill"><span class="dot" id="dSwd"></span><span id="tSwd">ST-Link 连接中</span></div>
+  <div class="pill"><span class="dot" id="dLink"></span><span id="tLink">无线离线</span></div>
+  <div class="pill"><span class="dot" id="dState"></span><span id="tState">飞控 --</span></div>
+  <div class="pill"><span>🔋</span><span id="tBatt" class="mono">---- mV</span></div>
+  <div class="pill"><span class="dot" id="dLock"></span><span id="tLock">--</span></div>
+  <div class="spacer"></div>
+  <button class="btn" id="btnPoll" onclick="togglePoll()">暂停刷新</button>
+</div>
+
+<div class="wrap">
+  <div class="row-top">
+    <!-- Left: Attitude Oscilloscope -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">飞控实时姿态角波形（Pitch / Roll / Yaw）</div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="selScale" onchange="drawScope()">
+            <option value="20">量程 ±20°</option>
+            <option value="45" selected>量程 ±45°</option>
+            <option value="90">量程 ±90°</option>
+            <option value="180">量程 ±180°</option>
+          </select>
+          <select id="selWin">
+            <option value="10">10秒</option>
+            <option value="25" selected>25秒</option>
+            <option value="60">60秒</option>
+          </select>
+          <button class="btn sm" onclick="clearScope()">清空波形</button>
+        </div>
+      </div>
+      <div class="att-readouts">
+        <div class="att-box"><div class="att-lbl">俯仰 Pitch</div><div class="att-val mono" id="vPitch" style="color:var(--pitch)">--.-°</div></div>
+        <div class="att-box roll"><div class="att-lbl">横滚 Roll</div><div class="att-val mono" id="vRoll" style="color:var(--roll)">--.-°</div></div>
+        <div class="att-box yaw"><div class="att-lbl">航向 Yaw</div><div class="att-val mono" id="vYaw" style="color:var(--yaw)">--.-°</div></div>
+      </div>
+      <canvas id="scope"></canvas>
+      <div class="hint" style="margin-top:6px;">
+        提示：在调试架上轻推机身或解锁微推油门，可实时观察回正速度、超调量和振荡频率；调好后按 K7 锁定，修改下方 PID 点击写入即可秒级同步到飞控。
+      </div>
+    </div>
+
+    <!-- Right: Motors + Sticks + Link stats -->
+    <div class="card">
+      <div class="card-hd">
+        <div class="card-title">飞控四路实际 PWM 与遥控输入</div>
+        <span class="hint mono" id="tRtt">RTT -- ms</span>
+      </div>
+      <div class="bar-row"><span class="mono">M1</span><div class="bar-bg"><div class="bar-fill" id="bm1"></div></div><span class="mono" id="tm1">0%</span></div>
+      <div class="bar-row"><span class="mono">M2</span><div class="bar-bg"><div class="bar-fill" id="bm2"></div></div><span class="mono" id="tm2">0%</span></div>
+      <div class="bar-row"><span class="mono">M3</span><div class="bar-bg"><div class="bar-fill" id="bm3"></div></div><span class="mono" id="tm3">0%</span></div>
+      <div class="bar-row"><span class="mono">M4</span><div class="bar-bg"><div class="bar-fill" id="bm4"></div></div><span class="mono" id="tm4">0%</span></div>
+
+      <div style="border-top:1px solid var(--border);margin:10px 0 8px;padding-top:8px;" class="card-title">遥控器摇杆 / 编码器</div>
+      <div class="bar-row"><span class="mono">油门LX</span><div class="bar-bg"><div class="bar-fill stick" id="bsLx"></div></div><span class="mono" id="tsLx">0</span></div>
+      <div class="bar-row"><span class="mono">俯仰RX</span><div class="bar-bg"><div class="bar-fill stick" id="bsRx"></div></div><span class="mono" id="tsRx">50</span></div>
+      <div class="bar-row"><span class="mono">横滚RY</span><div class="bar-bg"><div class="bar-fill stick" id="bsRy"></div></div><span class="mono" id="tsRy">50</span></div>
+
+      <div class="stat-grid">
+        <div class="stat-item">航向偏置<b class="mono" id="stYaw">0°</b></div>
+        <div class="stat-item">有效帧 / 错帧<b class="mono" id="stFrames">0 / 0</b></div>
+        <div class="stat-item">配置同步<b id="stCfg">--</b></div>
+        <div class="stat-item">自动重传<b class="mono" id="stRetry">0 次</b></div>
+        <div class="stat-item" style="grid-column: span 2;">上次停机原因<b id="stReason" style="color:var(--warn)">正常</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bench Throttle Hold Card -->
+  <div class="card" style="margin-bottom:14px;border-color:#2c415c;">
+    <div class="card-hd">
+      <div class="card-title">调试架定油门控制（软件上限 60% · 缓升 2%/100ms · 降油门 0 延迟）</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="pill" style="padding:3px 10px;"><span class="dot" id="dHold"></span><span id="tHold" class="mono">摇杆模式</span></span>
+        <button class="btn primary" id="btnHoldToggle" onclick="toggleHoldMode()">开启定油门</button>
+        <button class="btn danger" style="font-weight:700;" onclick="triggerEstop()">🛑 紧急停桨 / 上锁</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+      <span class="hint">快捷油门：</span>
+      <button class="btn sm" onclick="setHoldTarget(0)">0% 怠速</button>
+      <button class="btn sm" onclick="setHoldTarget(15)">15%</button>
+      <button class="btn sm" onclick="setHoldTarget(25)">25%</button>
+      <button class="btn sm" onclick="setHoldTarget(35)">35%</button>
+      <button class="btn sm" onclick="setHoldTarget(45)">45%</button>
+      <button class="btn sm" onclick="setHoldTarget(55)">55%</button>
+      <button class="btn sm" onclick="setHoldTarget(60)">60% 上限</button>
+      <span style="width:8px;"></span>
+      <button class="btn sm" onclick="stepHold(-5)">-5%</button>
+      <button class="btn sm" onclick="stepHold(-2)">-2%</button>
+      <button class="btn sm" onclick="stepHold(2)">+2%</button>
+      <button class="btn sm" onclick="stepHold(5)">+5%</button>
+      <input type="range" id="holdSlider" min="0" max="60" step="1" value="0" style="width:160px;accent-color:var(--warn);" onchange="setHoldTarget(this.value)">
+      <span class="mono" id="holdReadout" style="font-weight:700;color:var(--warn);">输出 0% / 目标 0%</span>
+    </div>
+    <div class="hint">
+      用法：点「开启定油门」后，上锁态自动归 0%（长按遥控器 <b>K8</b> 可直接解锁，无需拉着回中摇杆）→ 解锁后点档位或用遥控器 <b>K1(+5%) / K2(-5%)</b> 调油门 → 任何时候按遥控器 <b>K7</b> 或点红色急停按钮立刻停桨上锁。
+    </div>
+  </div>
+
+  <!-- Parameter Tuner Card -->
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">飞控机械零点 &amp; 串级 PID 在线调参（全部 20 项参数）</div>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;">
+        <input type="checkbox" id="chkSym" checked> 俯仰 ↔ 横滚对称联动
+      </label>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn" onclick="syncFromRemote(true)">从遥控器读取当前值</button>
+      <button class="btn primary" id="btnWrite" onclick="writeToRemote()">写入遥控器并同步飞控</button>
+      <button class="btn warn" onclick="resetDefaults()">恢复固件默认值</button>
+      <button class="btn" onclick="openExport()">导出 C 代码</button>
+      <div class="spacer"></div>
+      <input class="txt" id="profName" placeholder="方案名(如: 调试架v1)" style="width:150px;">
+      <button class="btn success" onclick="saveProfile()">保存方案</button>
+      <select id="selProf" style="min-width:130px;"><option value="">选择已存方案...</option></select>
+      <button class="btn" onclick="loadProfile()">载入</button>
+      <button class="btn sm" onclick="delProfile()">删</button>
+    </div>
+
+    <div class="zero-grid" id="zeroGrid"></div>
+    <div class="pid-sections" id="pidGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="card-hd">
+      <div class="card-title">导出到 SafetyV2/Remote/System/Variable.c（永久固化参数）</div>
+      <button class="btn sm" onclick="closeExport()">关闭</button>
+    </div>
+    <textarea class="codebox" id="codeOut" readonly></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn primary" onclick="copyCode()">复制全部代码</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATE_NAMES = {
+  0: "S0 锁定等待", 1: "S1 IMU异常", 2: "S2 电量未就绪",
+  3: "S3 无连接", 4: "S4 同步配置中", 5: "S5 就绪可解锁",
+  6: "S6 已解锁", 7: "S7 MOT台架", 8: "S8 MOT输出中"
+};
+const REASON_NAMES = {
+  0: "正常 / 无故障",
+  1: "手动上锁 (K7)",
+  2: "飞控失联超时 (>450ms)",
+  3: "IMU 断流/超限 (>35ms)",
+  4: "电池带载低压 (<=3.5V)",
+  5: "主循环卡顿 (>16ms)",
+  6: "配置校验异常",
+  7: "遥控端断链回锁"
+};
+
+let specs = [];
+let specByKey = {};
+let remoteParams = {};
+let localParams = {};
+let initializedParams = false;
+let pollEnabled = true;
+let profiles = [];
+let hist = []; // {t, p, r, y}
+let lastTelemSeq = -1;
+
+function toast(msg, kind='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + kind;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = 'toast', 3200);
+}
+
+function buildParamRow(s) {
+  const row = document.createElement('div');
+  row.className = 'param-row';
+  row.innerHTML = `
+    <label title="${s.key}">${s.label}</label>
+    <input type="range" id="rng_${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}">
+    <input type="number" id="num_${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.default}">
+    <span class="step-btns">
+      <button class="btn sm" onclick="nudge('${s.key}', -1)">-</button>
+      <button class="btn sm" onclick="nudge('${s.key}', 1)">+</button>
+    </span>`;
+  const rng = row.querySelector(`#rng_${s.key}`);
+  const num = row.querySelector(`#num_${s.key}`);
+  rng.addEventListener('input', () => setLocalParam(s.key, parseFloat(rng.value), true));
+  num.addEventListener('input', () => {
+    const v = parseFloat(num.value);
+    if (!Number.isNaN(v)) setLocalParam(s.key, v, true);
+  });
+  return row;
+}
+
+function mirrorKey(key) {
+  if (key.startsWith('pitch_')) return key.replace('pitch_', 'roll_');
+  if (key.startsWith('roll_')) return key.replace('roll_', 'pitch_');
+  return null;
+}
+
+function setLocalParam(key, val, allowMirror) {
+  const s = specByKey[key];
+  if (!s) return;
+  const v = Math.round(Math.max(s.min, Math.min(s.max, val)) * 10000) / 10000;
+  localParams[key] = v;
+  const rng = document.getElementById('rng_' + key);
+  const num = document.getElementById('num_' + key);
+  if (rng) rng.value = v;
+  if (num) {
+    num.value = v;
+    const dirty = remoteParams[key] !== undefined && Math.abs(remoteParams[key] - v) > 0.0005;
+    num.classList.toggle('dirty', dirty);
+  }
+  if (allowMirror && document.getElementById('chkSym').checked) {
+    const mk = mirrorKey(key);
+    if (mk && specByKey[mk]) setLocalParam(mk, v, false);
+  }
+}
+
+function nudge(key, dir) {
+  const s = specByKey[key];
+  const cur = localParams[key] ?? s.default;
+  setLocalParam(key, cur + dir * s.step, true);
+}
+
+function renderParamUI() {
+  const zGrid = document.getElementById('zeroGrid');
+  const pGrid = document.getElementById('pidGrid');
+  zGrid.innerHTML = ''; pGrid.innerHTML = '';
+
+  const zCard = document.createElement('div');
+  zCard.className = 'axis-card';
+  zCard.style.gridColumn = '1 / -1';
+  zCard.innerHTML = '<div class="axis-hd">机械安装零点校准（±10°）</div>';
+  ['fly_pitch_zero', 'fly_roll_zero'].forEach(k => zCard.appendChild(buildParamRow(specByKey[k])));
+  zGrid.appendChild(zCard);
+
+  const groups = [
+    { title: '外环 · 俯仰角度 PID (Angle Pitch)', keys: ['pitch_angle_balance_Kp','pitch_angle_balance_Ki','pitch_angle_balance_Kd'] },
+    { title: '内环 · 俯仰角速度 PID (Gyro Pitch)', keys: ['pitch_gyro_balance_Kp','pitch_gyro_balance_Ki','pitch_gyro_balance_Kd'] },
+    { title: '外环 · 横滚角度 PID (Angle Roll)',  keys: ['roll_angle_balance_Kp','roll_angle_balance_Ki','roll_angle_balance_Kd'] },
+    { title: '内环 · 横滚角速度 PID (Gyro Roll)',  keys: ['roll_gyro_balance_Kp','roll_gyro_balance_Ki','roll_gyro_balance_Kd'] },
+    { title: '外环 · 航向角度 PID (Angle Yaw)',   keys: ['yaw_angle_balance_Kp','yaw_angle_balance_Ki','yaw_angle_balance_Kd'] },
+    { title: '内环 · 航向角速度 PID (Gyro Yaw)',   keys: ['yaw_gyro_balance_Kp','yaw_gyro_balance_Ki','yaw_gyro_balance_Kd'] },
+  ];
+  groups.forEach(g => {
+    const c = document.createElement('div');
+    c.className = 'axis-card';
+    c.innerHTML = `<div class="axis-hd">${g.title}</div>`;
+    g.keys.forEach(k => c.appendChild(buildParamRow(specByKey[k])));
+    pGrid.appendChild(c);
+  });
+}
+
+function applyParamsToInputs(p) {
+  specs.forEach(s => {
+    if (p[s.key] !== undefined) setLocalParam(s.key, p[s.key], false);
+  });
+}
+
+async function syncFromRemote(notify=false) {
+  const r = await fetch('/api/read_now').then(x => x.json());
+  if (r.ok && r.params) {
+    remoteParams = {...r.params};
+    applyParamsToInputs(remoteParams);
+    initializedParams = true;
+    if (notify) toast('已从遥控器内存读取全部 20 项参数', 'ok');
+  } else if (notify) {
+    toast(r.error || '读取失败', 'err');
+  }
+}
+
+async function writeToRemote() {
+  const btn = document.getElementById('btnWrite');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/write', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({params: localParams})
+    }).then(x => x.json());
+    if (res.ok) {
+      remoteParams = {...res.state.params};
+      applyParamsToInputs(remoteParams);
+      toast(`写入成功！已同步 ${res.written} 项参数到遥控器，锁定态下自动下发飞控`, 'ok');
+    } else {
+      toast(res.error || '写入失败', 'err');
+    }
+  } catch (e) {
+    toast('通信错误: ' + e, 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function resetDefaults() {
+  const d = {};
+  specs.forEach(s => d[s.key] = s.default);
+  applyParamsToInputs(d);
+  toast('已填回固件默认值（点击“写入遥控器并同步飞控”生效）');
+}
+
+async function togglePoll() {
+  pollEnabled = !pollEnabled;
+  await fetch('/api/poll', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({enabled: pollEnabled})
+  });
+  document.getElementById('btnPoll').textContent = pollEnabled ? '暂停刷新' : '恢复刷新';
+}
+
+let lastHold = {enable: 0, target: 0, current: 0, max: 60};
+
+async function toggleHoldMode() {
+  const next = lastHold.enable ? 0 : 1;
+  try {
+    const res = await fetch('/api/hold', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({enable: next})
+    }).then(x => x.json());
+    if (res.ok) {
+      if (res.state) updateUI(res.state);
+      toast(next ? '已开启调试架定油门模式（长按 K8 解锁后生效）' : '已关闭定油门，恢复摇杆控制', 'ok');
+    } else toast(res.error || '操作失败', 'err');
+  } catch (e) { toast('通信错误: ' + e, 'err'); }
+}
+
+async function setHoldTarget(val) {
+  const tgt = Math.max(0, Math.min(60, Math.round(Number(val) || 0)));
+  try {
+    const res = await fetch('/api/hold', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({target: tgt})
+    }).then(x => x.json());
+    if (res.ok) {
+      if (res.state) updateUI(res.state);
+      toast(`定油门目标已设为 ${tgt}%`, 'ok');
+    } else toast(res.error || '设置失败', 'err');
+  } catch (e) { toast('通信错误: ' + e, 'err'); }
+}
+
+function stepHold(delta) {
+  setHoldTarget((lastHold.target || 0) + delta);
+}
+
+async function triggerEstop() {
+  try {
+    const res = await fetch('/api/estop', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}'
+    }).then(x => x.json());
+    if (res.ok) {
+      if (res.state) updateUI(res.state);
+      toast('已触发紧急停桨并上锁！', 'err');
+    } else toast(res.error || '急停失败', 'err');
+  } catch (e) { toast('通信错误: ' + e, 'err'); }
+}
+
+function clearScope() { hist = []; drawScope(); }
+
+function drawScope() {
+  const cv = document.getElementById('scope');
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== w * dpr || cv.height !== h * dpr) {
+    cv.width = w * dpr; cv.height = h * dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const scale = parseFloat(document.getElementById('selScale').value);
+  const winSec = parseFloat(document.getElementById('selWin').value);
+  const now = hist.length ? hist[hist.length - 1].t : Date.now() / 1000;
+
+  // Grid
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  ctx.font = '11px Consolas, monospace'; ctx.fillStyle = '#64748b';
+  for (let i = -2; i <= 2; i++) {
+    const y = h / 2 - (i / 2) * (h / 2 - 14);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    ctx.fillText((i * scale / 2).toFixed(0) + '°', 6, y - 3);
+  }
+  ctx.strokeStyle = '#334155';
+  ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+  if (hist.length < 2) return;
+
+  const series = [
+    { key: 'p', color: '#38bdf8' },
+    { key: 'r', color: '#fb923c' },
+    { key: 'y', color: '#a78bfa' },
+  ];
+  for (const s of series) {
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let started = false;
+    for (const pt of hist) {
+      const x = w - ((now - pt.t) / winSec) * (w - 40);
+      if (x < 0) continue;
+      const clamped = Math.max(-scale, Math.min(scale, pt[s.key]));
+      const y = h / 2 - (clamped / scale) * (h / 2 - 14);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+function updateUI(st) {
+  const dSwd = document.getElementById('dSwd'), tSwd = document.getElementById('tSwd');
+  if (!st || !st.ok) {
+    dSwd.className = 'dot err';
+    tSwd.textContent = 'ST-Link 断开: ' + (st?.error || '');
+    return;
+  }
+  dSwd.className = 'dot ok';
+  tSwd.textContent = `ST-Link 正常 (${st.swd_ms}ms)`;
+
+  if (!initializedParams && st.params) {
+    remoteParams = {...st.params};
+    applyParamsToInputs(remoteParams);
+    initializedParams = true;
+  } else if (st.params) {
+    remoteParams = {...st.params};
+  }
+
+  // Link status
+  const online = st.paired === 1;
+  const isNrf = (st.link.baud || 0) >= 250000;
+  const radioName = isNrf ? 'nRF24' : 'HC-12';
+  const rateText = isNrf ? ((st.link.baud >= 1000000) ? (st.link.baud / 1000000) + 'Mbps' : (st.link.baud / 1000) + 'kbps') : String(st.link.baud);
+  document.getElementById('dLink').className = 'dot ' + (online ? 'ok' : 'err');
+  document.getElementById('tLink').textContent = online ? `${radioName} 已连 (${rateText})` : `${radioName} NO LINK`;
+  document.getElementById('tRtt').textContent = `RTT ${st.link.roundTrip} ms`;
+  document.getElementById('stFrames').textContent = `${st.link.validFrames} / ${st.link.badCRC + st.link.errors}`;
+
+  // Bench Hold status
+  if (st.hold) {
+    lastHold = st.hold;
+    const en = st.hold.enable === 1;
+    document.getElementById('dHold').className = 'dot ' + (en ? (st.hold.current > 0 ? 'warn' : 'ok') : '');
+    document.getElementById('tHold').textContent = en ? `定油门已开启 (${st.hold.current}%)` : '摇杆模式';
+    const bTog = document.getElementById('btnHoldToggle');
+    bTog.textContent = en ? '关闭定油门' : '开启定油门';
+    bTog.className = en ? 'btn' : 'btn primary';
+    document.getElementById('holdReadout').textContent = `输出 ${st.hold.current}% / 目标 ${st.hold.target}%`;
+    const sl = document.getElementById('holdSlider');
+    if (document.activeElement !== sl) sl.value = st.hold.target;
+  }
+
+  // Lock status
+  const locked = st.lock === 1;
+  document.getElementById('dLock').className = 'dot ' + (locked ? 'ok' : 'warn');
+  document.getElementById('tLock').textContent = locked ? 'LOCK (可写参数)' : 'ARM REQ (已解锁)';
+
+  // Sticks
+  document.getElementById('bsLx').style.width = Math.max(0, Math.min(100, st.sticks.lx)) + '%';
+  document.getElementById('tsLx').textContent = st.sticks.lx;
+  document.getElementById('bsRx').style.width = Math.max(0, Math.min(100, st.sticks.rx)) + '%';
+  document.getElementById('tsRx').textContent = st.sticks.rx;
+  document.getElementById('bsRy').style.width = Math.max(0, Math.min(100, st.sticks.ry)) + '%';
+  document.getElementById('tsRy').textContent = st.sticks.ry;
+  document.getElementById('stYaw').textContent = st.sticks.yaw + '°';
+
+  // Telemetry
+  const tel = st.telem;
+  if (tel && tel.seq > 0) {
+    const fresh = tel.age_ms < 1000;
+    document.getElementById('dState').className = 'dot ' + (fresh ? (tel.state === 5 || tel.state === 6 ? 'ok' : 'warn') : 'err');
+    document.getElementById('tState').textContent = STATE_NAMES[tel.state] || ('S' + tel.state);
+    document.getElementById('tBatt').textContent = tel.batt_mv + ' mV';
+    document.getElementById('stCfg').textContent = tel.flags.configured ? '已同步 ✅' : '同步中...';
+    document.getElementById('stRetry').textContent = (tel.retries ?? 0) + ' 次';
+    const rCode = tel.rem_reason ? tel.rem_reason : (tel.disarm_reason || 0);
+    const rEl = document.getElementById('stReason');
+    rEl.textContent = REASON_NAMES[rCode] || ('代码 ' + rCode);
+    rEl.style.color = rCode === 0 ? 'var(--ok)' : (rCode === 1 ? 'var(--accent)' : 'var(--err)');
+    document.getElementById('vPitch').textContent = tel.pitch.toFixed(2) + '°';
+    document.getElementById('vRoll').textContent = tel.roll.toFixed(2) + '°';
+    document.getElementById('vYaw').textContent = tel.yaw.toFixed(2) + '°';
+
+    for (let i = 0; i < 4; i++) {
+      const p = Math.max(0, Math.min(100, tel.pwm[i]));
+      document.getElementById('bm' + (i + 1)).style.width = p + '%';
+      document.getElementById('tm' + (i + 1)).textContent = p + '%';
+    }
+
+    if (tel.seq !== lastTelemSeq) {
+      lastTelemSeq = tel.seq;
+      const now = Date.now() / 1000;
+      hist.push({t: now, p: tel.pitch, r: tel.roll, y: tel.yaw});
+      const cutoff = now - 65;
+      while (hist.length && hist[0].t < cutoff) hist.shift();
+      drawScope();
+    }
+  }
+}
+
+async function refreshProfiles() {
+  const r = await fetch('/api/profiles').then(x => x.json());
+  profiles = r.profiles || [];
+  const sel = document.getElementById('selProf');
+  sel.innerHTML = '<option value="">选择已存方案...</option>';
+  profiles.forEach(p => {
+    const o = document.createElement('option');
+    o.value = p.name; o.textContent = `${p.name} (${p.saved_at.slice(5,16)})`;
+    sel.appendChild(o);
+  });
+}
+
+async function saveProfile() {
+  const name = document.getElementById('profName').value.trim();
+  if (!name) return toast('请先输入方案名称', 'err');
+  const r = await fetch('/api/profiles', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name, params: localParams})
+  }).then(x => x.json());
+  if (r.ok) { toast('方案已保存: ' + r.name, 'ok'); refreshProfiles(); }
+  else toast(r.error || '保存失败', 'err');
+}
+
+function loadProfile() {
+  const name = document.getElementById('selProf').value;
+  const p = profiles.find(x => x.name === name);
+  if (!p) return toast('请先选择一个方案', 'err');
+  applyParamsToInputs(p.params);
+  toast('已载入方案到界面（点击“写入遥控器并同步飞控”生效）', 'ok');
+}
+
+async function delProfile() {
+  const name = document.getElementById('selProf').value;
+  if (!name) return;
+  await fetch('/api/profiles/delete', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name})
+  });
+  toast('已删除方案: ' + name);
+  refreshProfiles();
+}
+
+async function openExport() {
+  const lines = [
+    '/* 复制到 SafetyV2/Remote/System/Variable.c 即可永久固化当前调参结果 */',
+    '/*角度外环*/',
+    ...['pitch','roll','yaw'].flatMap(a => ['Kp','Ki','Kd'].map(g => `float ${a}_angle_balance_${g}=${(localParams[`${a}_angle_balance_${g}`]??0).toFixed(4)}f;`)),
+    '/*角速度内环*/',
+    ...['pitch','roll','yaw'].flatMap(a => ['Kp','Ki','Kd'].map(g => `float ${a}_gyro_balance_${g}=${(localParams[`${a}_gyro_balance_${g}`]??0).toFixed(4)}f;`)),
+    '/*零点*/',
+    `float fly_pitch_zero=${(localParams.fly_pitch_zero??0).toFixed(3)}f;`,
+    `float fly_roll_zero=${(localParams.fly_roll_zero??0).toFixed(3)}f;`,
+  ];
+  document.getElementById('codeOut').value = lines.join('\n');
+  document.getElementById('modal').classList.add('open');
+}
+function closeExport() { document.getElementById('modal').classList.remove('open'); }
+function copyCode() {
+  const ta = document.getElementById('codeOut');
+  ta.select(); document.execCommand('copy');
+  toast('已复制到剪贴板', 'ok');
+}
+
+async function boot() {
+  const meta = await fetch('/api/meta').then(x => x.json());
+  specs = meta.specs;
+  specs.forEach(s => specByKey[s.key] = s);
+  renderParamUI();
+  await refreshProfiles();
+  await syncFromRemote(false);
+  setInterval(async () => {
+    if (!pollEnabled) return;
+    try {
+      const st = await fetch('/api/state').then(x => x.json());
+      updateUI(st);
+    } catch {}
+  }, 180);
+}
+window.addEventListener('resize', drawScope);
+boot();
+</script>
+</body>
+</html>
