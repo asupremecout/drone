@@ -6,569 +6,573 @@ Memory Map of the image
 
   Image Entry point : 0x08000265
 
-  Load Region LR_1 (Base: 0x08000000, Size: 0x0000d2d0, Max: 0xffffffff, ABSOLUTE)
+  Load Region LR_1 (Base: 0x08000000, Size: 0x0000d0dc, Max: 0xffffffff, ABSOLUTE)
 
-    Execution Region ER_RO (Base: 0x08000000, Size: 0x0000d270, Max: 0xffffffff, ABSOLUTE)
+    Execution Region ER_RO (Base: 0x08000000, Size: 0x0000d064, Max: 0xffffffff, ABSOLUTE)
 
     Base Addr    Size         Type   Attr      Idx    E Section Name        Object
 
     0x08000000   0x000000ec   Data   RO            3    RESET               boot.o
-    0x080000ec   0x00000008   Code   RO         1178  * !!!main             c_wu.l(__main.o)
-    0x080000f4   0x0000005c   Code   RO         1691    !!!scatter          c_wu.l(__scatter.o)
-    0x08000150   0x0000001a   Code   RO         1695    !!handler_copy      c_wu.l(__scatter_copy.o)
+    0x080000ec   0x00000008   Code   RO         1203  * !!!main             c_wu.l(__main.o)
+    0x080000f4   0x0000005c   Code   RO         1752    !!!scatter          c_wu.l(__scatter.o)
+    0x08000150   0x0000001a   Code   RO         1756    !!handler_copy      c_wu.l(__scatter_copy.o)
     0x0800016a   0x00000002   PAD
-    0x0800016c   0x00000002   Code   RO         1692    !!handler_null      c_wu.l(__scatter.o)
+    0x0800016c   0x00000002   Code   RO         1753    !!handler_null      c_wu.l(__scatter.o)
     0x0800016e   0x00000002   PAD
-    0x08000170   0x0000001c   Code   RO         1697    !!handler_zi        c_wu.l(__scatter_zi.o)
-    0x0800018c   0x00000000   Code   RO         1347    .ARM.Collect$$_printf_percent$$00000000  c_wu.l(_printf_percent.o)
-    0x0800018c   0x00000006   Code   RO         1336    .ARM.Collect$$_printf_percent$$00000001  c_wu.l(_printf_n.o)
-    0x08000192   0x00000006   Code   RO         1338    .ARM.Collect$$_printf_percent$$00000002  c_wu.l(_printf_p.o)
-    0x08000198   0x00000006   Code   RO         1343    .ARM.Collect$$_printf_percent$$00000003  c_wu.l(_printf_f.o)
-    0x0800019e   0x00000006   Code   RO         1344    .ARM.Collect$$_printf_percent$$00000004  c_wu.l(_printf_e.o)
-    0x080001a4   0x00000006   Code   RO         1345    .ARM.Collect$$_printf_percent$$00000005  c_wu.l(_printf_g.o)
-    0x080001aa   0x00000006   Code   RO         1346    .ARM.Collect$$_printf_percent$$00000006  c_wu.l(_printf_a.o)
-    0x080001b0   0x0000000a   Code   RO         1351    .ARM.Collect$$_printf_percent$$00000007  c_wu.l(_printf_ll.o)
-    0x080001ba   0x00000006   Code   RO         1340    .ARM.Collect$$_printf_percent$$00000008  c_wu.l(_printf_i.o)
-    0x080001c0   0x00000006   Code   RO         1341    .ARM.Collect$$_printf_percent$$00000009  c_wu.l(_printf_d.o)
-    0x080001c6   0x00000006   Code   RO         1342    .ARM.Collect$$_printf_percent$$0000000A  c_wu.l(_printf_u.o)
-    0x080001cc   0x00000006   Code   RO         1339    .ARM.Collect$$_printf_percent$$0000000B  c_wu.l(_printf_o.o)
-    0x080001d2   0x00000006   Code   RO         1337    .ARM.Collect$$_printf_percent$$0000000C  c_wu.l(_printf_x.o)
-    0x080001d8   0x00000006   Code   RO         1348    .ARM.Collect$$_printf_percent$$0000000D  c_wu.l(_printf_lli.o)
-    0x080001de   0x00000006   Code   RO         1349    .ARM.Collect$$_printf_percent$$0000000E  c_wu.l(_printf_lld.o)
-    0x080001e4   0x00000006   Code   RO         1350    .ARM.Collect$$_printf_percent$$0000000F  c_wu.l(_printf_llu.o)
-    0x080001ea   0x00000006   Code   RO         1355    .ARM.Collect$$_printf_percent$$00000010  c_wu.l(_printf_llo.o)
-    0x080001f0   0x00000006   Code   RO         1356    .ARM.Collect$$_printf_percent$$00000011  c_wu.l(_printf_llx.o)
-    0x080001f6   0x0000000a   Code   RO         1352    .ARM.Collect$$_printf_percent$$00000012  c_wu.l(_printf_l.o)
-    0x08000200   0x00000006   Code   RO         1334    .ARM.Collect$$_printf_percent$$00000013  c_wu.l(_printf_c.o)
-    0x08000206   0x00000006   Code   RO         1335    .ARM.Collect$$_printf_percent$$00000014  c_wu.l(_printf_s.o)
-    0x0800020c   0x00000006   Code   RO         1353    .ARM.Collect$$_printf_percent$$00000015  c_wu.l(_printf_lc.o)
-    0x08000212   0x00000006   Code   RO         1354    .ARM.Collect$$_printf_percent$$00000016  c_wu.l(_printf_ls.o)
-    0x08000218   0x00000004   Code   RO         1482    .ARM.Collect$$_printf_percent$$00000017  c_wu.l(_printf_percent_end.o)
-    0x0800021c   0x00000002   Code   RO         1547    .ARM.Collect$$libinit$$00000000  c_wu.l(libinit.o)
-    0x0800021e   0x00000004   Code   RO         1563    .ARM.Collect$$libinit$$00000001  c_wu.l(libinit2.o)
-    0x08000222   0x00000000   Code   RO         1566    .ARM.Collect$$libinit$$00000004  c_wu.l(libinit2.o)
-    0x08000222   0x00000000   Code   RO         1568    .ARM.Collect$$libinit$$00000006  c_wu.l(libinit2.o)
-    0x08000222   0x00000000   Code   RO         1571    .ARM.Collect$$libinit$$0000000C  c_wu.l(libinit2.o)
-    0x08000222   0x00000000   Code   RO         1573    .ARM.Collect$$libinit$$0000000E  c_wu.l(libinit2.o)
-    0x08000222   0x00000000   Code   RO         1575    .ARM.Collect$$libinit$$00000010  c_wu.l(libinit2.o)
-    0x08000222   0x00000006   Code   RO         1576    .ARM.Collect$$libinit$$00000011  c_wu.l(libinit2.o)
-    0x08000228   0x00000000   Code   RO         1578    .ARM.Collect$$libinit$$00000013  c_wu.l(libinit2.o)
-    0x08000228   0x0000000c   Code   RO         1579    .ARM.Collect$$libinit$$00000014  c_wu.l(libinit2.o)
-    0x08000234   0x00000000   Code   RO         1580    .ARM.Collect$$libinit$$00000015  c_wu.l(libinit2.o)
-    0x08000234   0x00000000   Code   RO         1582    .ARM.Collect$$libinit$$00000017  c_wu.l(libinit2.o)
-    0x08000234   0x0000000a   Code   RO         1583    .ARM.Collect$$libinit$$00000018  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1584    .ARM.Collect$$libinit$$00000019  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1586    .ARM.Collect$$libinit$$0000001B  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1588    .ARM.Collect$$libinit$$0000001D  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1590    .ARM.Collect$$libinit$$0000001F  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1592    .ARM.Collect$$libinit$$00000021  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1594    .ARM.Collect$$libinit$$00000023  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1596    .ARM.Collect$$libinit$$00000025  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1598    .ARM.Collect$$libinit$$00000027  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1602    .ARM.Collect$$libinit$$0000002E  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1604    .ARM.Collect$$libinit$$00000030  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1606    .ARM.Collect$$libinit$$00000032  c_wu.l(libinit2.o)
-    0x0800023e   0x00000000   Code   RO         1608    .ARM.Collect$$libinit$$00000034  c_wu.l(libinit2.o)
-    0x0800023e   0x00000002   Code   RO         1609    .ARM.Collect$$libinit$$00000035  c_wu.l(libinit2.o)
-    0x08000240   0x00000002   Code   RO         1646    .ARM.Collect$$libshutdown$$00000000  c_wu.l(libshutdown.o)
-    0x08000242   0x00000000   Code   RO         1674    .ARM.Collect$$libshutdown$$00000002  c_wu.l(libshutdown2.o)
-    0x08000242   0x00000000   Code   RO         1676    .ARM.Collect$$libshutdown$$00000004  c_wu.l(libshutdown2.o)
-    0x08000242   0x00000000   Code   RO         1679    .ARM.Collect$$libshutdown$$00000007  c_wu.l(libshutdown2.o)
-    0x08000242   0x00000000   Code   RO         1682    .ARM.Collect$$libshutdown$$0000000A  c_wu.l(libshutdown2.o)
-    0x08000242   0x00000000   Code   RO         1684    .ARM.Collect$$libshutdown$$0000000C  c_wu.l(libshutdown2.o)
-    0x08000242   0x00000000   Code   RO         1687    .ARM.Collect$$libshutdown$$0000000F  c_wu.l(libshutdown2.o)
-    0x08000242   0x00000002   Code   RO         1688    .ARM.Collect$$libshutdown$$00000010  c_wu.l(libshutdown2.o)
-    0x08000244   0x00000000   Code   RO         1251    .ARM.Collect$$rtentry$$00000000  c_wu.l(__rtentry.o)
-    0x08000244   0x00000000   Code   RO         1442    .ARM.Collect$$rtentry$$00000002  c_wu.l(__rtentry2.o)
-    0x08000244   0x00000006   Code   RO         1454    .ARM.Collect$$rtentry$$00000004  c_wu.l(__rtentry4.o)
-    0x0800024a   0x00000000   Code   RO         1444    .ARM.Collect$$rtentry$$00000009  c_wu.l(__rtentry2.o)
-    0x0800024a   0x00000004   Code   RO         1445    .ARM.Collect$$rtentry$$0000000A  c_wu.l(__rtentry2.o)
-    0x0800024e   0x00000000   Code   RO         1447    .ARM.Collect$$rtentry$$0000000C  c_wu.l(__rtentry2.o)
-    0x0800024e   0x00000008   Code   RO         1448    .ARM.Collect$$rtentry$$0000000D  c_wu.l(__rtentry2.o)
-    0x08000256   0x00000002   Code   RO         1550    .ARM.Collect$$rtexit$$00000000  c_wu.l(rtexit.o)
-    0x08000258   0x00000000   Code   RO         1615    .ARM.Collect$$rtexit$$00000002  c_wu.l(rtexit2.o)
-    0x08000258   0x00000004   Code   RO         1616    .ARM.Collect$$rtexit$$00000003  c_wu.l(rtexit2.o)
-    0x0800025c   0x00000006   Code   RO         1617    .ARM.Collect$$rtexit$$00000004  c_wu.l(rtexit2.o)
+    0x08000170   0x0000001c   Code   RO         1758    !!handler_zi        c_wu.l(__scatter_zi.o)
+    0x0800018c   0x00000000   Code   RO         1387    .ARM.Collect$$_printf_percent$$00000000  c_wu.l(_printf_percent.o)
+    0x0800018c   0x00000006   Code   RO         1376    .ARM.Collect$$_printf_percent$$00000001  c_wu.l(_printf_n.o)
+    0x08000192   0x00000006   Code   RO         1378    .ARM.Collect$$_printf_percent$$00000002  c_wu.l(_printf_p.o)
+    0x08000198   0x00000006   Code   RO         1383    .ARM.Collect$$_printf_percent$$00000003  c_wu.l(_printf_f.o)
+    0x0800019e   0x00000006   Code   RO         1384    .ARM.Collect$$_printf_percent$$00000004  c_wu.l(_printf_e.o)
+    0x080001a4   0x00000006   Code   RO         1385    .ARM.Collect$$_printf_percent$$00000005  c_wu.l(_printf_g.o)
+    0x080001aa   0x00000006   Code   RO         1386    .ARM.Collect$$_printf_percent$$00000006  c_wu.l(_printf_a.o)
+    0x080001b0   0x0000000a   Code   RO         1391    .ARM.Collect$$_printf_percent$$00000007  c_wu.l(_printf_ll.o)
+    0x080001ba   0x00000006   Code   RO         1380    .ARM.Collect$$_printf_percent$$00000008  c_wu.l(_printf_i.o)
+    0x080001c0   0x00000006   Code   RO         1381    .ARM.Collect$$_printf_percent$$00000009  c_wu.l(_printf_d.o)
+    0x080001c6   0x00000006   Code   RO         1382    .ARM.Collect$$_printf_percent$$0000000A  c_wu.l(_printf_u.o)
+    0x080001cc   0x00000006   Code   RO         1379    .ARM.Collect$$_printf_percent$$0000000B  c_wu.l(_printf_o.o)
+    0x080001d2   0x00000006   Code   RO         1377    .ARM.Collect$$_printf_percent$$0000000C  c_wu.l(_printf_x.o)
+    0x080001d8   0x00000006   Code   RO         1388    .ARM.Collect$$_printf_percent$$0000000D  c_wu.l(_printf_lli.o)
+    0x080001de   0x00000006   Code   RO         1389    .ARM.Collect$$_printf_percent$$0000000E  c_wu.l(_printf_lld.o)
+    0x080001e4   0x00000006   Code   RO         1390    .ARM.Collect$$_printf_percent$$0000000F  c_wu.l(_printf_llu.o)
+    0x080001ea   0x00000006   Code   RO         1395    .ARM.Collect$$_printf_percent$$00000010  c_wu.l(_printf_llo.o)
+    0x080001f0   0x00000006   Code   RO         1396    .ARM.Collect$$_printf_percent$$00000011  c_wu.l(_printf_llx.o)
+    0x080001f6   0x0000000a   Code   RO         1392    .ARM.Collect$$_printf_percent$$00000012  c_wu.l(_printf_l.o)
+    0x08000200   0x00000006   Code   RO         1374    .ARM.Collect$$_printf_percent$$00000013  c_wu.l(_printf_c.o)
+    0x08000206   0x00000006   Code   RO         1375    .ARM.Collect$$_printf_percent$$00000014  c_wu.l(_printf_s.o)
+    0x0800020c   0x00000006   Code   RO         1393    .ARM.Collect$$_printf_percent$$00000015  c_wu.l(_printf_lc.o)
+    0x08000212   0x00000006   Code   RO         1394    .ARM.Collect$$_printf_percent$$00000016  c_wu.l(_printf_ls.o)
+    0x08000218   0x00000004   Code   RO         1537    .ARM.Collect$$_printf_percent$$00000017  c_wu.l(_printf_percent_end.o)
+    0x0800021c   0x00000002   Code   RO         1606    .ARM.Collect$$libinit$$00000000  c_wu.l(libinit.o)
+    0x0800021e   0x00000004   Code   RO         1624    .ARM.Collect$$libinit$$00000001  c_wu.l(libinit2.o)
+    0x08000222   0x00000000   Code   RO         1627    .ARM.Collect$$libinit$$00000004  c_wu.l(libinit2.o)
+    0x08000222   0x00000000   Code   RO         1629    .ARM.Collect$$libinit$$00000006  c_wu.l(libinit2.o)
+    0x08000222   0x00000000   Code   RO         1632    .ARM.Collect$$libinit$$0000000C  c_wu.l(libinit2.o)
+    0x08000222   0x00000000   Code   RO         1634    .ARM.Collect$$libinit$$0000000E  c_wu.l(libinit2.o)
+    0x08000222   0x00000000   Code   RO         1636    .ARM.Collect$$libinit$$00000010  c_wu.l(libinit2.o)
+    0x08000222   0x00000006   Code   RO         1637    .ARM.Collect$$libinit$$00000011  c_wu.l(libinit2.o)
+    0x08000228   0x00000000   Code   RO         1639    .ARM.Collect$$libinit$$00000013  c_wu.l(libinit2.o)
+    0x08000228   0x0000000c   Code   RO         1640    .ARM.Collect$$libinit$$00000014  c_wu.l(libinit2.o)
+    0x08000234   0x00000000   Code   RO         1641    .ARM.Collect$$libinit$$00000015  c_wu.l(libinit2.o)
+    0x08000234   0x00000000   Code   RO         1643    .ARM.Collect$$libinit$$00000017  c_wu.l(libinit2.o)
+    0x08000234   0x0000000a   Code   RO         1644    .ARM.Collect$$libinit$$00000018  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1645    .ARM.Collect$$libinit$$00000019  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1647    .ARM.Collect$$libinit$$0000001B  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1649    .ARM.Collect$$libinit$$0000001D  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1651    .ARM.Collect$$libinit$$0000001F  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1653    .ARM.Collect$$libinit$$00000021  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1655    .ARM.Collect$$libinit$$00000023  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1657    .ARM.Collect$$libinit$$00000025  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1659    .ARM.Collect$$libinit$$00000027  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1663    .ARM.Collect$$libinit$$0000002E  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1665    .ARM.Collect$$libinit$$00000030  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1667    .ARM.Collect$$libinit$$00000032  c_wu.l(libinit2.o)
+    0x0800023e   0x00000000   Code   RO         1669    .ARM.Collect$$libinit$$00000034  c_wu.l(libinit2.o)
+    0x0800023e   0x00000002   Code   RO         1670    .ARM.Collect$$libinit$$00000035  c_wu.l(libinit2.o)
+    0x08000240   0x00000002   Code   RO         1707    .ARM.Collect$$libshutdown$$00000000  c_wu.l(libshutdown.o)
+    0x08000242   0x00000000   Code   RO         1735    .ARM.Collect$$libshutdown$$00000002  c_wu.l(libshutdown2.o)
+    0x08000242   0x00000000   Code   RO         1737    .ARM.Collect$$libshutdown$$00000004  c_wu.l(libshutdown2.o)
+    0x08000242   0x00000000   Code   RO         1740    .ARM.Collect$$libshutdown$$00000007  c_wu.l(libshutdown2.o)
+    0x08000242   0x00000000   Code   RO         1743    .ARM.Collect$$libshutdown$$0000000A  c_wu.l(libshutdown2.o)
+    0x08000242   0x00000000   Code   RO         1745    .ARM.Collect$$libshutdown$$0000000C  c_wu.l(libshutdown2.o)
+    0x08000242   0x00000000   Code   RO         1748    .ARM.Collect$$libshutdown$$0000000F  c_wu.l(libshutdown2.o)
+    0x08000242   0x00000002   Code   RO         1749    .ARM.Collect$$libshutdown$$00000010  c_wu.l(libshutdown2.o)
+    0x08000244   0x00000000   Code   RO         1291    .ARM.Collect$$rtentry$$00000000  c_wu.l(__rtentry.o)
+    0x08000244   0x00000000   Code   RO         1497    .ARM.Collect$$rtentry$$00000002  c_wu.l(__rtentry2.o)
+    0x08000244   0x00000006   Code   RO         1509    .ARM.Collect$$rtentry$$00000004  c_wu.l(__rtentry4.o)
+    0x0800024a   0x00000000   Code   RO         1499    .ARM.Collect$$rtentry$$00000009  c_wu.l(__rtentry2.o)
+    0x0800024a   0x00000004   Code   RO         1500    .ARM.Collect$$rtentry$$0000000A  c_wu.l(__rtentry2.o)
+    0x0800024e   0x00000000   Code   RO         1502    .ARM.Collect$$rtentry$$0000000C  c_wu.l(__rtentry2.o)
+    0x0800024e   0x00000008   Code   RO         1503    .ARM.Collect$$rtentry$$0000000D  c_wu.l(__rtentry2.o)
+    0x08000256   0x00000002   Code   RO         1611    .ARM.Collect$$rtexit$$00000000  c_wu.l(rtexit.o)
+    0x08000258   0x00000000   Code   RO         1676    .ARM.Collect$$rtexit$$00000002  c_wu.l(rtexit2.o)
+    0x08000258   0x00000004   Code   RO         1677    .ARM.Collect$$rtexit$$00000003  c_wu.l(rtexit2.o)
+    0x0800025c   0x00000006   Code   RO         1678    .ARM.Collect$$rtexit$$00000004  c_wu.l(rtexit2.o)
     0x08000262   0x00000002   PAD
     0x08000264   0x00000040   Code   RO            4  * .text               boot.o
-    0x080002a4   0x00000074   Code   RO         1164    .text               c_wu.l(llsdiv.o)
-    0x08000318   0x0000003c   Code   RO         1166    .text               c_wu.l(vsnprintf.o)
-    0x08000354   0x00000058   Code   RO         1168    .text               c_wu.l(memcmp.o)
-    0x080003ac   0x0000008a   Code   RO         1170    .text               c_wu.l(rt_memcpy_v6.o)
-    0x08000436   0x0000004e   Code   RO         1172    .text               c_wu.l(rt_memclr_w.o)
-    0x08000484   0x00000080   Code   RO         1174    .text               c_wu.l(strcmpv7m.o)
-    0x08000504   0x00000006   Code   RO         1176    .text               c_wu.l(heapauxi.o)
+    0x080002a4   0x00000074   Code   RO         1189    .text               c_wu.l(llsdiv.o)
+    0x08000318   0x0000003c   Code   RO         1191    .text               c_wu.l(vsnprintf.o)
+    0x08000354   0x00000058   Code   RO         1193    .text               c_wu.l(memcmp.o)
+    0x080003ac   0x0000008a   Code   RO         1195    .text               c_wu.l(rt_memcpy_v6.o)
+    0x08000436   0x0000004e   Code   RO         1197    .text               c_wu.l(rt_memclr_w.o)
+    0x08000484   0x00000080   Code   RO         1199    .text               c_wu.l(strcmpv7m.o)
+    0x08000504   0x00000006   Code   RO         1201    .text               c_wu.l(heapauxi.o)
     0x0800050a   0x00000002   PAD
-    0x0800050c   0x00000008   Code   RO         1259    .text               c_wu.l(rt_fp_status_addr_intlibspace.o)
-    0x08000514   0x000000f0   Code   RO         1261    .text               c_wu.l(lludivv7m.o)
-    0x08000604   0x00000016   Code   RO         1263    .text               c_wu.l(_rserrno.o)
-    0x0800061a   0x0000004e   Code   RO         1267    .text               c_wu.l(_printf_pad.o)
-    0x08000668   0x00000024   Code   RO         1269    .text               c_wu.l(_printf_truncate.o)
-    0x0800068c   0x00000052   Code   RO         1271    .text               c_wu.l(_printf_str.o)
+    0x0800050c   0x00000008   Code   RO         1299    .text               c_wu.l(rt_fp_status_addr_intlibspace.o)
+    0x08000514   0x000000f0   Code   RO         1301    .text               c_wu.l(lludivv7m.o)
+    0x08000604   0x00000016   Code   RO         1303    .text               c_wu.l(_rserrno.o)
+    0x0800061a   0x0000004e   Code   RO         1307    .text               c_wu.l(_printf_pad.o)
+    0x08000668   0x00000024   Code   RO         1309    .text               c_wu.l(_printf_truncate.o)
+    0x0800068c   0x00000052   Code   RO         1311    .text               c_wu.l(_printf_str.o)
     0x080006de   0x00000002   PAD
-    0x080006e0   0x00000078   Code   RO         1273    .text               c_wu.l(_printf_dec.o)
-    0x08000758   0x00000028   Code   RO         1275    .text               c_wu.l(_printf_charcount.o)
-    0x08000780   0x00000030   Code   RO         1277    .text               c_wu.l(_printf_char_common.o)
-    0x080007b0   0x00000010   Code   RO         1279    .text               c_wu.l(_snputc.o)
-    0x080007c0   0x000000bc   Code   RO         1281    .text               c_wu.l(_printf_wctomb.o)
-    0x0800087c   0x0000007c   Code   RO         1284    .text               c_wu.l(_printf_longlong_dec.o)
-    0x080008f8   0x00000070   Code   RO         1290    .text               c_wu.l(_printf_oct_int_ll.o)
-    0x08000968   0x00000094   Code   RO         1310    .text               c_wu.l(_printf_hex_int_ll_ptr.o)
-    0x080009fc   0x00000188   Code   RO         1331    .text               c_wu.l(__printf_flags_ss_wp.o)
-    0x08000b84   0x00000064   Code   RO         1357    .text               c_wu.l(rt_memcpy_w.o)
-    0x08000be8   0x00000008   Code   RO         1438    .text               c_wu.l(libspace.o)
-    0x08000bf0   0x00000008   Code   RO         1461    .text               c_wu.l(rt_errno_addr_intlibspace.o)
-    0x08000bf8   0x0000008a   Code   RO         1463    .text               c_wu.l(lludiv10.o)
+    0x080006e0   0x00000078   Code   RO         1313    .text               c_wu.l(_printf_dec.o)
+    0x08000758   0x00000028   Code   RO         1315    .text               c_wu.l(_printf_charcount.o)
+    0x08000780   0x00000030   Code   RO         1317    .text               c_wu.l(_printf_char_common.o)
+    0x080007b0   0x00000010   Code   RO         1319    .text               c_wu.l(_snputc.o)
+    0x080007c0   0x000000bc   Code   RO         1321    .text               c_wu.l(_printf_wctomb.o)
+    0x0800087c   0x0000007c   Code   RO         1324    .text               c_wu.l(_printf_longlong_dec.o)
+    0x080008f8   0x00000070   Code   RO         1330    .text               c_wu.l(_printf_oct_int_ll.o)
+    0x08000968   0x00000094   Code   RO         1350    .text               c_wu.l(_printf_hex_int_ll_ptr.o)
+    0x080009fc   0x00000188   Code   RO         1371    .text               c_wu.l(__printf_flags_ss_wp.o)
+    0x08000b84   0x00000064   Code   RO         1397    .text               c_wu.l(rt_memcpy_w.o)
+    0x08000be8   0x00000008   Code   RO         1493    .text               c_wu.l(libspace.o)
+    0x08000bf0   0x00000008   Code   RO         1516    .text               c_wu.l(rt_errno_addr_intlibspace.o)
+    0x08000bf8   0x0000008a   Code   RO         1518    .text               c_wu.l(lludiv10.o)
     0x08000c82   0x00000002   PAD
-    0x08000c84   0x00000030   Code   RO         1465    .text               c_wu.l(_fptrap.o)
-    0x08000cb4   0x000000b2   Code   RO         1467    .text               c_wu.l(_printf_intcommon.o)
-    0x08000d66   0x00000348   Code   RO         1471    .text               c_wu.l(_printf_fp_dec_accurate.o)
+    0x08000c84   0x00000030   Code   RO         1520    .text               c_wu.l(_fptrap.o)
+    0x08000cb4   0x000000b2   Code   RO         1522    .text               c_wu.l(_printf_intcommon.o)
+    0x08000d66   0x00000348   Code   RO         1526    .text               c_wu.l(_printf_fp_dec_accurate.o)
     0x080010ae   0x00000002   PAD
-    0x080010b0   0x000002fc   Code   RO         1473    .text               c_wu.l(_printf_fp_hex.o)
-    0x080013ac   0x0000002c   Code   RO         1478    .text               c_wu.l(_printf_char.o)
-    0x080013d8   0x0000002c   Code   RO         1480    .text               c_wu.l(_printf_wchar.o)
-    0x08001404   0x00000048   Code   RO         1483    .text               c_wu.l(_c32rtomb.o)
-    0x0800144c   0x0000004a   Code   RO         1495    .text               c_wu.l(sys_stackheap_outer.o)
+    0x080010b0   0x000002fc   Code   RO         1528    .text               c_wu.l(_printf_fp_hex.o)
+    0x080013ac   0x0000002c   Code   RO         1533    .text               c_wu.l(_printf_char.o)
+    0x080013d8   0x0000002c   Code   RO         1535    .text               c_wu.l(_printf_wchar.o)
+    0x08001404   0x00000048   Code   RO         1538    .text               c_wu.l(_c32rtomb.o)
+    0x0800144c   0x0000004a   Code   RO         1554    .text               c_wu.l(sys_stackheap_outer.o)
     0x08001496   0x00000002   PAD
-    0x08001498   0x00000010   Code   RO         1497    .text               c_wu.l(rt_ctype_table.o)
-    0x080014a8   0x00000008   Code   RO         1502    .text               c_wu.l(rt_locale_intlibspace.o)
-    0x080014b0   0x00000080   Code   RO         1504    .text               c_wu.l(_printf_fp_infnan.o)
-    0x08001530   0x000001a6   Code   RO         1531    .text               c_wu.l(btod_accurate.o)
-    0x080016d6   0x00000012   Code   RO         1536    .text               c_wu.l(exit.o)
-    0x080016e8   0x0000000e   Code   RO         1538    .text               c_wu.l(defsig_fpe_outer.o)
+    0x08001498   0x00000010   Code   RO         1556    .text               c_wu.l(rt_ctype_table.o)
+    0x080014a8   0x00000008   Code   RO         1561    .text               c_wu.l(rt_locale_intlibspace.o)
+    0x080014b0   0x00000080   Code   RO         1563    .text               c_wu.l(_printf_fp_infnan.o)
+    0x08001530   0x000001a6   Code   RO         1590    .text               c_wu.l(btod_accurate.o)
+    0x080016d6   0x00000012   Code   RO         1595    .text               c_wu.l(exit.o)
+    0x080016e8   0x0000000e   Code   RO         1597    .text               c_wu.l(defsig_fpe_outer.o)
     0x080016f6   0x00000002   PAD
-    0x080016f8   0x00000324   Code   RO         1554    .text               c_wu.l(btod_accurate_common.o)
-    0x08001a1c   0x0000000a   Code   RO         1559    .text               c_wu.l(defsig_exit.o)
+    0x080016f8   0x00000324   Code   RO         1615    .text               c_wu.l(btod_accurate_common.o)
+    0x08001a1c   0x0000000a   Code   RO         1620    .text               c_wu.l(defsig_exit.o)
     0x08001a26   0x00000002   PAD
-    0x08001a28   0x000000ac   Code   RO         1561    .text               c_wu.l(defsig_fpe_inner.o)
-    0x08001ad4   0x0000000c   Code   RO         1610    .text               c_wu.l(sys_exit.o)
-    0x08001ae0   0x00000026   Code   RO         1621    .text               c_wu.l(llushr.o)
-    0x08001b06   0x00000032   Code   RO         1625    .text               c_wu.l(defsig_general.o)
-    0x08001b38   0x0000000e   Code   RO         1631    .text               c_wu.l(sys_wrch.o)
-    0x08001b46   0x00000002   Code   RO         1635    .text               c_wu.l(use_no_semi.o)
-    0x08001b48   0x00000000   Code   RO         1637    .text               c_wu.l(indicate_semi.o)
-    0x08001b48   0x00000010   Code   RO          514    .text.ADC_Cmd       stm32f10x_adc.o
-    0x08001b58   0x00000008   Code   RO          526    .text.ADC_GetCalibrationStatus  stm32f10x_adc.o
-    0x08001b60   0x00000006   Code   RO          540    .text.ADC_GetConversionValue  stm32f10x_adc.o
+    0x08001a28   0x000000ac   Code   RO         1622    .text               c_wu.l(defsig_fpe_inner.o)
+    0x08001ad4   0x0000000c   Code   RO         1671    .text               c_wu.l(sys_exit.o)
+    0x08001ae0   0x00000026   Code   RO         1682    .text               c_wu.l(llushr.o)
+    0x08001b06   0x00000032   Code   RO         1686    .text               c_wu.l(defsig_general.o)
+    0x08001b38   0x0000000e   Code   RO         1692    .text               c_wu.l(sys_wrch.o)
+    0x08001b46   0x00000002   Code   RO         1696    .text               c_wu.l(use_no_semi.o)
+    0x08001b48   0x00000000   Code   RO         1698    .text               c_wu.l(indicate_semi.o)
+    0x08001b48   0x00000010   Code   RO          539    .text.ADC_Cmd       stm32f10x_adc.o
+    0x08001b58   0x00000008   Code   RO          551    .text.ADC_GetCalibrationStatus  stm32f10x_adc.o
+    0x08001b60   0x00000006   Code   RO          565    .text.ADC_GetConversionValue  stm32f10x_adc.o
     0x08001b66   0x00000002   PAD
-    0x08001b68   0x0000000a   Code   RO          572    .text.ADC_GetFlagStatus  stm32f10x_adc.o
+    0x08001b68   0x0000000a   Code   RO          597    .text.ADC_GetFlagStatus  stm32f10x_adc.o
     0x08001b72   0x00000002   PAD
-    0x08001b74   0x00000008   Code   RO          522    .text.ADC_GetResetCalibrationStatus  stm32f10x_adc.o
-    0x08001b7c   0x00000050   Code   RO          510    .text.ADC_Init      stm32f10x_adc.o
-    0x08001bcc   0x00000060   Code   RO          536    .text.ADC_RegularChannelConfig  stm32f10x_adc.o
-    0x08001c2c   0x0000000a   Code   RO          520    .text.ADC_ResetCalibration  stm32f10x_adc.o
+    0x08001b74   0x00000008   Code   RO          547    .text.ADC_GetResetCalibrationStatus  stm32f10x_adc.o
+    0x08001b7c   0x00000050   Code   RO          535    .text.ADC_Init      stm32f10x_adc.o
+    0x08001bcc   0x00000060   Code   RO          561    .text.ADC_RegularChannelConfig  stm32f10x_adc.o
+    0x08001c2c   0x0000000a   Code   RO          545    .text.ADC_ResetCalibration  stm32f10x_adc.o
     0x08001c36   0x00000002   PAD
-    0x08001c38   0x00000012   Code   RO          528    .text.ADC_SoftwareStartConvCmd  stm32f10x_adc.o
+    0x08001c38   0x00000012   Code   RO          553    .text.ADC_SoftwareStartConvCmd  stm32f10x_adc.o
     0x08001c4a   0x00000002   PAD
-    0x08001c4c   0x0000000a   Code   RO          524    .text.ADC_StartCalibration  stm32f10x_adc.o
+    0x08001c4c   0x0000000a   Code   RO          549    .text.ADC_StartCalibration  stm32f10x_adc.o
     0x08001c56   0x00000002   PAD
-    0x08001c58   0x00000092   Code   RO          483    .text.AD_Init       PowerDetection.o
+    0x08001c58   0x00000092   Code   RO          508    .text.AD_Init       PowerDetection.o
     0x08001cea   0x00000002   PAD
-    0x08001cec   0x0000012e   Code   RO           27    .text.Attitude_Data_Proc  Data_Proc.o
-    0x08001e1a   0x00000002   PAD
-    0x08001e1c   0x0000002e   Code   RO          753    .text.BusFault_Handler  stm32f10x_it.o
-    0x08001e4a   0x00000002   PAD
-    0x08001e4c   0x000005a6   Code   RO           33    .text.Data_Proc     Data_Proc.o
-    0x080023f2   0x00000002   PAD
-    0x080023f4   0x000011fe   Code   RO           29    .text.Data_Receive  Data_Proc.o
-    0x080035f2   0x00000002   PAD
-    0x080035f4   0x00000002   Code   RO          759    .text.DebugMon_Handler  stm32f10x_it.o
-    0x080035f6   0x00000002   PAD
-    0x080035f8   0x0000003e   Code   RO           50    .text.Delay_ms      Delay.o
-    0x08003636   0x00000002   PAD
-    0x08003638   0x00000076   Code   RO           31    .text.Flight_State  Data_Proc.o
-    0x080036ae   0x00000002   PAD
-    0x080036b0   0x000000bc   Code   RO          712    .text.GPIO_Init     stm32f10x_gpio.o
-    0x0800376c   0x0000000a   Code   RO          716    .text.GPIO_ReadInputDataBit  stm32f10x_gpio.o
-    0x08003776   0x00000002   PAD
-    0x08003778   0x00000004   Code   RO          726    .text.GPIO_ResetBits  stm32f10x_gpio.o
-    0x0800377c   0x00000004   Code   RO          724    .text.GPIO_SetBits  stm32f10x_gpio.o
-    0x08003780   0x0000000c   Code   RO          728    .text.GPIO_WriteBit  stm32f10x_gpio.o
-    0x0800378c   0x00000076   Code   RO          489    .text.GetBattery    PowerDetection.o
-    0x08003802   0x00000002   PAD
-    0x08003804   0x00000004   Code   RO          487    .text.GetBattery_Init  PowerDetection.o
-    0x08003808   0x0000002e   Code   RO          749    .text.HardFault_Handler  stm32f10x_it.o
-    0x08003836   0x00000002   PAD
-    0x08003838   0x00000010   Code   RO          775    .text.IWDG_Enable   stm32f10x_iwdg.o
-    0x08003848   0x00000010   Code   RO          773    .text.IWDG_ReloadCounter  stm32f10x_iwdg.o
-    0x08003858   0x0000000c   Code   RO          769    .text.IWDG_SetPrescaler  stm32f10x_iwdg.o
-    0x08003864   0x0000000c   Code   RO          771    .text.IWDG_SetReload  stm32f10x_iwdg.o
-    0x08003870   0x0000000c   Code   RO          767    .text.IWDG_WriteAccessCmd  stm32f10x_iwdg.o
-    0x0800387c   0x00000036   Code   RO          238    .text.LED_Init      LED.o
-    0x080038b2   0x00000002   PAD
-    0x080038b4   0x00000018   Code   RO          240    .text.LED_Light     LED.o
-    0x080038cc   0x000000c4   Code   RO          378    .text.LinkConfirm   NRF24L01.o
-    0x08003990   0x0000026a   Code   RO          154    .text.MPU6050_DMP_Get_Data  inv_mpu.o
-    0x08003bfa   0x00000002   PAD
-    0x08003bfc   0x0000010c   Code   RO          152    .text.MPU6050_DMP_Init  inv_mpu.o
-    0x08003d08   0x00000032   Code   RO          304    .text.MPU6050_IIC_IO_Init  MPU6050_I2C.o
-    0x08003d3a   0x00000002   PAD
-    0x08003d3c   0x00000086   Code   RO          314    .text.MPU6050_IIC_Read_Ack  MPU6050_I2C.o
-    0x08003dc2   0x00000002   PAD
-    0x08003dc4   0x00000098   Code   RO          320    .text.MPU6050_IIC_Read_Byte  MPU6050_I2C.o
-    0x08003e5c   0x00000066   Code   RO          318    .text.MPU6050_IIC_Send_Byte  MPU6050_I2C.o
-    0x08003ec2   0x00000002   PAD
-    0x08003ec4   0x00000044   Code   RO          310    .text.MPU6050_IIC_Start  MPU6050_I2C.o
-    0x08003f08   0x0000004c   Code   RO          312    .text.MPU6050_IIC_Stop  MPU6050_I2C.o
-    0x08003f54   0x00000178   Code   RO          292    .text.MPU6050_Init  mpu6050.o
-    0x080040cc   0x00000098   Code   RO          290    .text.MPU_Set_Rate  mpu6050.o
-    0x08004164   0x0000002e   Code   RO          751    .text.MemManage_Handler  stm32f10x_it.o
-    0x08004192   0x00000002   PAD
-    0x08004194   0x00000086   Code   RO          271    .text.Motor_Control  Motor.o
-    0x0800421a   0x00000002   PAD
-    0x0800421c   0x00000004   Code   RO          269    .text.Motor_Init    Motor.o
-    0x08004220   0x0000005e   Code   RO          356    .text.MySPI_SwapData  MySPI.o
-    0x0800427e   0x00000002   PAD
-    0x08004280   0x00000012   Code   RO          352    .text.MySPI_W_CE    MySPI.o
-    0x08004292   0x00000002   PAD
-    0x08004294   0x00000010   Code   RO          350    .text.MySPI_W_CSN   MySPI.o
-    0x080042a4   0x00000010   Code   RO          348    .text.MySPI_W_SCLK  MySPI.o
-    0x080042b4   0x000000a8   Code   RO         1053    .text.My_GPIO_Init  sys.o
-    0x0800435c   0x0000002e   Code   RO          747    .text.NMI_Handler   stm32f10x_it.o
-    0x0800438a   0x00000002   PAD
-    0x0800438c   0x00000088   Code   RO          360    .text.NRF24L01_GPIO_Init  NRF24L01.o
-    0x08004414   0x00000198   Code   RO          382    .text.NRF24L01_Init  NRF24L01.o
-    0x080045ac   0x0000005e   Code   RO          259    .text.NVIC_Init     misc.o
-    0x0800460a   0x00000002   PAD
-    0x0800460c   0x00000014   Code   RO          257    .text.NVIC_PriorityGroupConfig  misc.o
-    0x08004620   0x00000014   Code   RO          413    .text.OLED_Clear    OLED.o
-    0x08004634   0x0000005c   Code   RO          405    .text.OLED_I2C_SendByte  OLED.o
-    0x08004690   0x00000120   Code   RO          411    .text.OLED_Init     OLED.o
-    0x080047b0   0x00000086   Code   RO          451    .text.OLED_Printf   OLED.o
-    0x08004836   0x00000002   PAD
-    0x08004838   0x0000012a   Code   RO          435    .text.OLED_ShowImage  OLED.o
-    0x08004962   0x00000002   PAD
-    0x08004964   0x0000006e   Code   RO          437    .text.OLED_ShowString  OLED.o
-    0x080049d2   0x00000002   PAD
-    0x080049d4   0x00000036   Code   RO          415    .text.OLED_Update   OLED.o
-    0x08004a0a   0x00000002   PAD
-    0x08004a0c   0x00000084   Code   RO          425    .text.OLED_UpdateArea  OLED.o
-    0x08004a90   0x000000b2   Code   RO          407    .text.OLED_WriteCommand  OLED.o
-    0x08004b42   0x00000002   PAD
-    0x08004b44   0x00000084   Code   RO          409    .text.OLED_WriteData  OLED.o
-    0x08004bc8   0x000000a2   Code   RO          495    .text.PWM_Init      PWM.o
-    0x08004c6a   0x00000002   PAD
-    0x08004c6c   0x00000002   Code   RO          761    .text.PendSV_Handler  stm32f10x_it.o
-    0x08004c6e   0x00000002   PAD
-    0x08004c70   0x000001c2   Code   RO            9    .text.Pitch_Angle_Balance  Data_Proc.o
-    0x08004e32   0x00000002   PAD
-    0x08004e34   0x000001e8   Code   RO           11    .text.Pitch_Gyro_Balance  Data_Proc.o
-    0x0800501c   0x0000018e   Code   RO           23    .text.Power_Sample  Data_Proc.o
-    0x080051aa   0x00000002   PAD
-    0x080051ac   0x00000014   Code   RO          831    .text.RCC_ADCCLKConfig  stm32f10x_rcc.o
-    0x080051c0   0x00000018   Code   RO          847    .text.RCC_APB1PeriphClockCmd  stm32f10x_rcc.o
-    0x080051d8   0x00000018   Code   RO          845    .text.RCC_APB2PeriphClockCmd  stm32f10x_rcc.o
-    0x080051f0   0x00000072   Code   RO          372    .text.RadioBench    NRF24L01.o
-    0x08005262   0x00000002   PAD
-    0x08005264   0x0000006e   Code   RO          376    .text.RadioReply    NRF24L01.o
-    0x080052d2   0x00000002   PAD
-    0x080052d4   0x0000030e   Code   RO          384    .text.Receive_NRF24L01_Data  NRF24L01.o
-    0x080055e2   0x00000002   PAD
-    0x080055e4   0x000001c2   Code   RO           13    .text.Roll_Angle_Balance  Data_Proc.o
-    0x080057a6   0x00000002   PAD
-    0x080057a8   0x000001e8   Code   RO           15    .text.Roll_Gyro_Balance  Data_Proc.o
-    0x08005990   0x00000002   Code   RO          757    .text.SVC_Handler   stm32f10x_it.o
-    0x08005992   0x00000002   PAD
-    0x08005994   0x00000036   Code   RO           21    .text.Safety_Tick   Data_Proc.o
-    0x080059ca   0x00000002   PAD
-    0x080059cc   0x0000000a   Code   RO          497    .text.Set_Setcompare1  PWM.o
-    0x080059d6   0x00000002   PAD
-    0x080059d8   0x0000000a   Code   RO          499    .text.Set_Setcompare2  PWM.o
-    0x080059e2   0x00000002   PAD
-    0x080059e4   0x0000000a   Code   RO          501    .text.Set_Setcompare3  PWM.o
-    0x080059ee   0x00000002   PAD
-    0x080059f0   0x0000000a   Code   RO          503    .text.Set_Setcompare4  PWM.o
-    0x080059fa   0x00000002   PAD
-    0x080059fc   0x00000002   Code   RO          763    .text.SysTick_Handler  stm32f10x_it.o
-    0x080059fe   0x00000002   PAD
-    0x08005a00   0x0000010c   Code   RO         1061    .text.SystemInit    system_stm32f10x.o
-    0x08005b0c   0x00000036   Code   RO          249    .text.TIM1_UP_IRQHandler  main.o
-    0x08005b42   0x00000002   PAD
-    0x08005b44   0x00000006   Code   RO         1041    .text.TIM_ClearITPendingBit  stm32f10x_tim.o
-    0x08005b4a   0x00000002   PAD
-    0x08005b4c   0x00000012   Code   RO          903    .text.TIM_Cmd       stm32f10x_tim.o
-    0x08005b5e   0x00000002   PAD
-    0x08005b60   0x00000018   Code   RO         1039    .text.TIM_GetITStatus  stm32f10x_tim.o
-    0x08005b78   0x00000010   Code   RO          907    .text.TIM_ITConfig  stm32f10x_tim.o
-    0x08005b88   0x0000000a   Code   RO          915    .text.TIM_InternalClockConfig  stm32f10x_tim.o
-    0x08005b92   0x00000002   PAD
-    0x08005b94   0x00000070   Code   RO          873    .text.TIM_OC1Init   stm32f10x_tim.o
-    0x08005c04   0x00000074   Code   RO          875    .text.TIM_OC2Init   stm32f10x_tim.o
-    0x08005c78   0x00000074   Code   RO          877    .text.TIM_OC3Init   stm32f10x_tim.o
-    0x08005cec   0x0000005c   Code   RO          879    .text.TIM_OC4Init   stm32f10x_tim.o
-    0x08005d48   0x0000000c   Code   RO          897    .text.TIM_OCStructInit  stm32f10x_tim.o
-    0x08005d54   0x00000004   Code   RO         1013    .text.TIM_SetCompare1  stm32f10x_tim.o
-    0x08005d58   0x00000004   Code   RO         1015    .text.TIM_SetCompare2  stm32f10x_tim.o
-    0x08005d5c   0x00000004   Code   RO         1017    .text.TIM_SetCompare3  stm32f10x_tim.o
-    0x08005d60   0x00000006   Code   RO         1019    .text.TIM_SetCompare4  stm32f10x_tim.o
-    0x08005d66   0x00000002   PAD
-    0x08005d68   0x000000aa   Code   RO          871    .text.TIM_TimeBaseInit  stm32f10x_tim.o
-    0x08005e12   0x00000002   PAD
-    0x08005e14   0x0000006e   Code   RO         1069    .text.Timer_Init    Timer.o
-    0x08005e82   0x00000002   PAD
-    0x08005e84   0x0000002e   Code   RO          755    .text.UsageFault_Handler  stm32f10x_it.o
-    0x08005eb2   0x00000002   PAD
-    0x08005eb4   0x00000226   Code   RO           17    .text.Yaw_Angle_Balance  Data_Proc.o
-    0x080060da   0x00000002   PAD
-    0x080060dc   0x000001e8   Code   RO           19    .text.Yaw_Gyro_Balance  Data_Proc.o
-    0x080062c4   0x000000d8   Code   RO           35    .text.benchOff      Data_Proc.o
-    0x0800639c   0x0000003e   Code   RO           56    .text.delay_ms      Delay.o
-    0x080063da   0x00000002   PAD
-    0x080063dc   0x00000024   Code   RO           54    .text.delay_us      Delay.o
-    0x08006400   0x000002b0   Code   RO          202    .text.dmp_enable_feature  inv_mpu_dmp_motion_driver.o
-    0x080066b0   0x00000016   Code   RO          166    .text.dmp_load_motion_driver_firmware  inv_mpu_dmp_motion_driver.o
-    0x080066c6   0x00000002   PAD
-    0x080066c8   0x000001b0   Code   RO          214    .text.dmp_read_fifo  inv_mpu_dmp_motion_driver.o
-    0x08006878   0x000000c0   Code   RO          172    .text.dmp_set_accel_bias  inv_mpu_dmp_motion_driver.o
-    0x08006938   0x0000006e   Code   RO          174    .text.dmp_set_fifo_rate  inv_mpu_dmp_motion_driver.o
-    0x080069a6   0x00000002   PAD
-    0x080069a8   0x000000de   Code   RO          170    .text.dmp_set_gyro_bias  inv_mpu_dmp_motion_driver.o
-    0x08006a86   0x00000002   PAD
-    0x08006a88   0x00000110   Code   RO          168    .text.dmp_set_orientation  inv_mpu_dmp_motion_driver.o
-    0x08006b98   0x00000160   Code   RO          178    .text.dmp_set_tap_thresh  inv_mpu_dmp_motion_driver.o
-    0x08006cf8   0x00000112   Code   RO          374    .text.enableDynamicAck  NRF24L01.o
-    0x08006e0a   0x00000002   PAD
-    0x08006e0c   0x00000338   Code   RO          136    .text.get_st_biases  inv_mpu.o
-    0x08007144   0x000000b4   Code   RO           70    .text.inv_orientation_matrix_to_scalar  inv_mpu.o
-    0x080071f8   0x0000024c   Code   RO          251    .text.main          main.o
-    0x08007444   0x0000005e   Code   RO          278    .text.mpu6050_read  mpu6050.o
-    0x080074a2   0x00000002   PAD
-    0x080074a4   0x00000038   Code   RO          282    .text.mpu6050_read_reg  mpu6050.o
-    0x080074dc   0x0000004a   Code   RO          276    .text.mpu6050_write  mpu6050.o
-    0x08007526   0x00000002   PAD
-    0x08007528   0x000000a4   Code   RO           88    .text.mpu_configure_fifo  inv_mpu.o
-    0x080075cc   0x00000032   Code   RO          112    .text.mpu_get_accel_fsr  inv_mpu.o
-    0x080075fe   0x00000002   PAD
-    0x08007600   0x00000034   Code   RO           68    .text.mpu_get_accel_sens  inv_mpu.o
-    0x08007634   0x00000140   Code   RO           78    .text.mpu_init      inv_mpu.o
-    0x08007774   0x00000174   Code   RO          142    .text.mpu_load_firmware  inv_mpu.o
-    0x080078e8   0x000001e6   Code   RO           94    .text.mpu_lp_accel_mode  inv_mpu.o
-    0x08007ace   0x00000002   PAD
-    0x08007ad0   0x000000aa   Code   RO          130    .text.mpu_read_fifo_stream  inv_mpu.o
-    0x08007b7a   0x00000002   PAD
-    0x08007b7c   0x00000176   Code   RO          108    .text.mpu_reset_fifo  inv_mpu.o
-    0x08007cf2   0x00000002   PAD
-    0x08007cf4   0x0000052c   Code   RO           64    .text.mpu_run_self_test  inv_mpu.o
-    0x08008220   0x00000066   Code   RO           82    .text.mpu_set_accel_fsr  inv_mpu.o
-    0x08008286   0x00000002   PAD
-    0x08008288   0x000000ea   Code   RO           90    .text.mpu_set_bypass  inv_mpu.o
-    0x08008372   0x00000002   PAD
-    0x08008374   0x000000de   Code   RO          134    .text.mpu_set_dmp_state  inv_mpu.o
-    0x08008452   0x00000002   PAD
-    0x08008454   0x0000006a   Code   RO           84    .text.mpu_set_lpf   inv_mpu.o
-    0x080084be   0x00000002   PAD
-    0x080084c0   0x000000d6   Code   RO           86    .text.mpu_set_sample_rate  inv_mpu.o
-    0x08008596   0x00000002   PAD
-    0x08008598   0x000000ec   Code   RO           92    .text.mpu_set_sensors  inv_mpu.o
-    0x08008684   0x0000006a   Code   RO          138    .text.mpu_write_mem  inv_mpu.o
-    0x080086ee   0x00000002   PAD
-    0x080086f0   0x000000ea   Code   RO           62    .text.run_self_test  inv_mpu.o
-    0x080087da   0x00000002   PAD
-    0x080087dc   0x000004b2   Code   RO           25    .text.supervise     Data_Proc.o
-    0x08008c8e   0x00000028   Code   RO         1429    i.__ARM_fpclassify  m_ws.l(fpclassify.o)
-    0x08008cb6   0x000000aa   Code   RO         1431    i.__kernel_poly     m_ws.l(poly.o)
-    0x08008d60   0x00000006   Code   RO         1416    i.__mathlib_dbl_infnan  m_ws.l(dunder.o)
-    0x08008d66   0x00000004   Code   RO         1417    i.__mathlib_dbl_infnan2  m_ws.l(dunder.o)
-    0x08008d6a   0x0000000c   Code   RO         1418    i.__mathlib_dbl_invalid  m_ws.l(dunder.o)
-    0x08008d76   0x00000002   PAD
-    0x08008d78   0x00000010   Code   RO         1421    i.__mathlib_dbl_underflow  m_ws.l(dunder.o)
-    0x08008d88   0x0000000e   Code   RO         1324    i._is_digit         c_wu.l(__printf_wp.o)
-    0x08008d96   0x00000002   PAD
-    0x08008d98   0x00000270   Code   RO         1237    i.asin              m_ws.l(asin.o)
-    0x08009008   0x00000220   Code   RO         1411    i.atan              m_ws.l(atan.o)
-    0x08009228   0x0000019c   Code   RO         1242    i.atan2             m_ws.l(atan2.o)
-    0x080093c4   0x00000028   Code   RO         1247    i.fmaxf             m_ws.l(fmaxf.o)
-    0x080093ec   0x00000028   Code   RO         1249    i.fminf             m_ws.l(fminf.o)
-    0x08009414   0x0000004c   Code   RO         1435    i.sqrt              m_ws.l(sqrt.o)
-    0x08009460   0x0000002c   Code   RO         1534    locale$$code        c_wu.l(lc_numeric_c.o)
-    0x0800948c   0x0000002c   Code   RO         1557    locale$$code        c_wu.l(lc_ctype_c.o)
-    0x080094b8   0x00000320   Code   RO         1180    x$fpl$d2f           g_ws.l(d2f_clz.o)
-    0x080097d8   0x00000270   Code   RO         1182    x$fpl$dadd          g_ws.l(daddsub_clz.o)
-    0x08009a48   0x0000001c   Code   RO         1485    x$fpl$dcheck1       g_ws.l(dcheck1.o)
-    0x08009a64   0x00000018   Code   RO         1487    x$fpl$dcmpinf       g_ws.l(dcmpi.o)
-    0x08009a7c   0x00000394   Code   RO         1191    x$fpl$ddiv          g_ws.l(ddiv_clz.o)
-    0x08009e10   0x00000074   Code   RO         1359    x$fpl$deqf          g_ws.l(deqf.o)
-    0x08009e84   0x0000001a   Code   RO         1204    x$fpl$dfltn         g_ws.l(dflt_clz.o)
-    0x08009e9e   0x00000002   PAD
-    0x08009ea0   0x000001d4   Code   RO         1208    x$fpl$dmul          g_ws.l(dmul_clz.o)
-    0x0800a074   0x00000106   Code   RO         1365    x$fpl$dnaninf       g_ws.l(dnaninf.o)
-    0x0800a17a   0x00000070   Code   RO         1367    x$fpl$drenorm       g_ws.l(drenorm_clz.o)
-    0x0800a1ea   0x0000000c   Code   RO         1369    x$fpl$dretinf       g_ws.l(dretinf.o)
-    0x0800a1f6   0x00000002   PAD
-    0x0800a1f8   0x00000050   Code   RO         1183    x$fpl$drsb          g_ws.l(daddsub_clz.o)
-    0x0800a248   0x0000024c   Code   RO         1489    x$fpl$dsqrt         g_ws.l(dsqrt_clznoumaal.o)
-    0x0800a494   0x000002c4   Code   RO         1184    x$fpl$dsub          g_ws.l(daddsub_clz.o)
-    0x0800a758   0x000001b8   Code   RO         1375    x$fpl$dunder        g_ws.l(dunder_clz.o)
-    0x0800a910   0x00000208   Code   RO         1377    x$fpl$exception     g_ws.l(except.o)
-    0x0800ab18   0x0000007a   Code   RO         1210    x$fpl$f2d           g_ws.l(f2d.o)
-    0x0800ab92   0x00000002   PAD
-    0x0800ab94   0x00000178   Code   RO         1212    x$fpl$fadd          g_ws.l(faddsub_clz.o)
-    0x0800ad0c   0x00000054   Code   RO         1218    x$fpl$fcmp          g_ws.l(fcmp.o)
-    0x0800ad60   0x0000007e   Code   RO         1379    x$fpl$fcmp4         g_ws.l(fcmp4.o)
-    0x0800adde   0x00000018   Code   RO         1491    x$fpl$fcmpinf       g_ws.l(fcmpi.o)
-    0x0800adf6   0x00000002   PAD
-    0x0800adf8   0x0000021c   Code   RO         1221    x$fpl$fdiv          g_ws.l(fdiv.o)
-    0x0800b014   0x00000060   Code   RO         1383    x$fpl$feqf          g_ws.l(feqf.o)
-    0x0800b074   0x0000007c   Code   RO         1224    x$fpl$ffix          g_ws.l(ffix.o)
-    0x0800b0f0   0x0000006e   Code   RO         1229    x$fpl$fflt          g_ws.l(fflt_clz.o)
-    0x0800b15e   0x00000002   PAD
-    0x0800b160   0x0000005e   Code   RO         1228    x$fpl$ffltu         g_ws.l(fflt_clz.o)
-    0x0800b1be   0x00000002   PAD
-    0x0800b1c0   0x00000064   Code   RO         1385    x$fpl$fgeqf         g_ws.l(fgeqf.o)
-    0x0800b224   0x00000064   Code   RO         1387    x$fpl$fleqf         g_ws.l(fleqf.o)
-    0x0800b288   0x0000018c   Code   RO         1234    x$fpl$fmul          g_ws.l(fmul.o)
-    0x0800b414   0x000000f6   Code   RO         1389    x$fpl$fnaninf       g_ws.l(fnaninf.o)
-    0x0800b50a   0x0000004a   Code   RO         1391    x$fpl$fnorm2        g_ws.l(fnorm2_clz.o)
-    0x0800b554   0x0000000e   Code   RO         1629    x$fpl$fpinit        g_ws.l(fpinit.o)
-    0x0800b562   0x0000000a   Code   RO         1393    x$fpl$fretinf       g_ws.l(fretinf.o)
-    0x0800b56c   0x000001e2   Code   RO         1214    x$fpl$fsub          g_ws.l(faddsub_clz.o)
-    0x0800b74e   0x00000160   Code   RO         1395    x$fpl$funder        g_ws.l(funder_clz.o)
-    0x0800b8ae   0x00000002   PAD
-    0x0800b8b0   0x00000030   Code   RO         1548    x$fpl$ieeestatus    g_ws.l(istatus.o)
-    0x0800b8e0   0x00000004   Code   RO         1397    x$fpl$printf1       g_ws.l(printf1.o)
-    0x0800b8e4   0x00000004   Code   RO         1399    x$fpl$printf2       g_ws.l(printf2.o)
-    0x0800b8e8   0x000000b2   Code   RO         1493    x$fpl$retnan        g_ws.l(retnan.o)
-    0x0800b99a   0x00000002   PAD
-    0x0800b99c   0x00000110   Code   RO         1405    x$fpl$scalbn        g_ws.l(scalbn_clz.o)
-    0x0800baac   0x00000090   Code   RO         1407    x$fpl$trapveneer    g_ws.l(trapv.o)
-    0x0800bb3c   0x00000000   Code   RO         1409    x$fpl$usenofp       g_ws.l(usenofp.o)
-    0x0800bb3c   0x00000004   PAD
-    0x0800bb40   0x00000050   Data   RO         1238    .constdata          m_ws.l(asin.o)
-    0x0800bb90   0x00000008   Data   RO         1282    .constdata          c_wu.l(_printf_wctomb.o)
-    0x0800bb98   0x00000028   Data   RO         1311    .constdata          c_wu.l(_printf_hex_int_ll_ptr.o)
-    0x0800bbc0   0x00000011   Data   RO         1332    .constdata          c_wu.l(__printf_flags_ss_wp.o)
-    0x0800bbd1   0x00000007   PAD
-    0x0800bbd8   0x00000098   Data   RO         1412    .constdata          m_ws.l(atan.o)
-    0x0800bc70   0x00000008   Data   RO         1433    .constdata          m_ws.l(qnan.o)
-    0x0800bc78   0x00000026   Data   RO         1474    .constdata          c_wu.l(_printf_fp_hex.o)
-    0x0800bc9e   0x00000003   Data   RO          222    .rodata..L__const.dmp_set_orientation.accel_axes  inv_mpu_dmp_motion_driver.o
-    0x0800bca1   0x00000003   Data   RO          221    .rodata..L__const.dmp_set_orientation.gyro_axes  inv_mpu_dmp_motion_driver.o
-    0x0800bca4   0x0000023a   Data   RO          473    .rodata.OLED_F6x8   OLED_Data.o
-    0x0800bede   0x000005f0   Data   RO          472    .rodata.OLED_F8x16  OLED_Data.o
-    0x0800c4ce   0x00000010   Data   RO          162    .rodata.cst8        inv_mpu.o
-    0x0800c4de   0x00000bf6   Data   RO          220    .rodata.dmp_memory  inv_mpu_dmp_motion_driver.o
-    0x0800d0d4   0x0000000c   Data   RO          157    .rodata.hw          inv_mpu.o
-    0x0800d0e0   0x0000001b   Data   RO          158    .rodata.reg         inv_mpu.o
-    0x0800d0fb   0x00000001   PAD
-    0x0800d0fc   0x00000028   Data   RO          159    .rodata.test        inv_mpu.o
-    0x0800d124   0x00000020   Data   RO         1690    Region$$Table       anon$$obj.o
-    0x0800d144   0x0000001c   Data   RO         1533    locale$$data        c_wu.l(lc_numeric_c.o)
-    0x0800d160   0x00000110   Data   RO         1556    locale$$data        c_wu.l(lc_ctype_c.o)
+    0x08001cec   0x000001c0   Code   RO           27    .text.Attitude_Data_Proc  Data_Proc.o
+    0x08001eac   0x0000002e   Code   RO          778    .text.BusFault_Handler  stm32f10x_it.o
+    0x08001eda   0x00000002   PAD
+    0x08001edc   0x0000079e   Code   RO           33    .text.Data_Proc     Data_Proc.o
+    0x0800267a   0x00000002   PAD
+    0x0800267c   0x000013be   Code   RO           29    .text.Data_Receive  Data_Proc.o
+    0x08003a3a   0x00000002   PAD
+    0x08003a3c   0x00000002   Code   RO          784    .text.DebugMon_Handler  stm32f10x_it.o
+    0x08003a3e   0x00000002   PAD
+    0x08003a40   0x0000003e   Code   RO           54    .text.Delay_ms      Delay.o
+    0x08003a7e   0x00000002   PAD
+    0x08003a80   0x00000076   Code   RO           31    .text.Flight_State  Data_Proc.o
+    0x08003af6   0x00000002   PAD
+    0x08003af8   0x000000bc   Code   RO          737    .text.GPIO_Init     stm32f10x_gpio.o
+    0x08003bb4   0x0000000a   Code   RO          741    .text.GPIO_ReadInputDataBit  stm32f10x_gpio.o
+    0x08003bbe   0x00000002   PAD
+    0x08003bc0   0x00000004   Code   RO          751    .text.GPIO_ResetBits  stm32f10x_gpio.o
+    0x08003bc4   0x00000004   Code   RO          749    .text.GPIO_SetBits  stm32f10x_gpio.o
+    0x08003bc8   0x0000000c   Code   RO          753    .text.GPIO_WriteBit  stm32f10x_gpio.o
+    0x08003bd4   0x00000076   Code   RO          514    .text.GetBattery    PowerDetection.o
+    0x08003c4a   0x00000002   PAD
+    0x08003c4c   0x00000004   Code   RO          512    .text.GetBattery_Init  PowerDetection.o
+    0x08003c50   0x0000002e   Code   RO          774    .text.HardFault_Handler  stm32f10x_it.o
+    0x08003c7e   0x00000002   PAD
+    0x08003c80   0x00000010   Code   RO          800    .text.IWDG_Enable   stm32f10x_iwdg.o
+    0x08003c90   0x00000010   Code   RO          798    .text.IWDG_ReloadCounter  stm32f10x_iwdg.o
+    0x08003ca0   0x0000000c   Code   RO          794    .text.IWDG_SetPrescaler  stm32f10x_iwdg.o
+    0x08003cac   0x0000000c   Code   RO          796    .text.IWDG_SetReload  stm32f10x_iwdg.o
+    0x08003cb8   0x0000000c   Code   RO          792    .text.IWDG_WriteAccessCmd  stm32f10x_iwdg.o
+    0x08003cc4   0x00000036   Code   RO          263    .text.LED_Init      LED.o
+    0x08003cfa   0x00000002   PAD
+    0x08003cfc   0x00000018   Code   RO          265    .text.LED_Light     LED.o
+    0x08003d14   0x000000c4   Code   RO          403    .text.LinkConfirm   NRF24L01.o
+    0x08003dd8   0x00000ba6   Code   RO          158    .text.MPU6050_DMP_Get_Data  inv_mpu.o
+    0x0800497e   0x00000002   PAD
+    0x08004980   0x00000454   Code   RO          156    .text.MPU6050_DMP_Init  inv_mpu.o
+    0x08004dd4   0x00000032   Code   RO          329    .text.MPU6050_IIC_IO_Init  MPU6050_I2C.o
+    0x08004e06   0x00000002   PAD
+    0x08004e08   0x00000086   Code   RO          339    .text.MPU6050_IIC_Read_Ack  MPU6050_I2C.o
+    0x08004e8e   0x00000002   PAD
+    0x08004e90   0x00000098   Code   RO          345    .text.MPU6050_IIC_Read_Byte  MPU6050_I2C.o
+    0x08004f28   0x00000066   Code   RO          343    .text.MPU6050_IIC_Send_Byte  MPU6050_I2C.o
+    0x08004f8e   0x00000002   PAD
+    0x08004f90   0x00000044   Code   RO          335    .text.MPU6050_IIC_Start  MPU6050_I2C.o
+    0x08004fd4   0x0000004c   Code   RO          337    .text.MPU6050_IIC_Stop  MPU6050_I2C.o
+    0x08005020   0x00000178   Code   RO          317    .text.MPU6050_Init  mpu6050.o
+    0x08005198   0x00000098   Code   RO          315    .text.MPU_Set_Rate  mpu6050.o
+    0x08005230   0x0000002e   Code   RO          776    .text.MemManage_Handler  stm32f10x_it.o
+    0x0800525e   0x00000002   PAD
+    0x08005260   0x00000086   Code   RO          296    .text.Motor_Control  Motor.o
+    0x080052e6   0x00000002   PAD
+    0x080052e8   0x00000004   Code   RO          294    .text.Motor_Init    Motor.o
+    0x080052ec   0x0000005e   Code   RO          381    .text.MySPI_SwapData  MySPI.o
+    0x0800534a   0x00000002   PAD
+    0x0800534c   0x00000012   Code   RO          377    .text.MySPI_W_CE    MySPI.o
+    0x0800535e   0x00000002   PAD
+    0x08005360   0x00000010   Code   RO          375    .text.MySPI_W_CSN   MySPI.o
+    0x08005370   0x00000010   Code   RO          373    .text.MySPI_W_SCLK  MySPI.o
+    0x08005380   0x000000a8   Code   RO         1078    .text.My_GPIO_Init  sys.o
+    0x08005428   0x0000002e   Code   RO          772    .text.NMI_Handler   stm32f10x_it.o
+    0x08005456   0x00000002   PAD
+    0x08005458   0x00000088   Code   RO          385    .text.NRF24L01_GPIO_Init  NRF24L01.o
+    0x080054e0   0x00000198   Code   RO          407    .text.NRF24L01_Init  NRF24L01.o
+    0x08005678   0x0000005e   Code   RO          284    .text.NVIC_Init     misc.o
+    0x080056d6   0x00000002   PAD
+    0x080056d8   0x00000014   Code   RO          282    .text.NVIC_PriorityGroupConfig  misc.o
+    0x080056ec   0x00000014   Code   RO          438    .text.OLED_Clear    OLED.o
+    0x08005700   0x0000005c   Code   RO          430    .text.OLED_I2C_SendByte  OLED.o
+    0x0800575c   0x00000120   Code   RO          436    .text.OLED_Init     OLED.o
+    0x0800587c   0x00000086   Code   RO          476    .text.OLED_Printf   OLED.o
+    0x08005902   0x00000002   PAD
+    0x08005904   0x0000012a   Code   RO          460    .text.OLED_ShowImage  OLED.o
+    0x08005a2e   0x00000002   PAD
+    0x08005a30   0x0000006e   Code   RO          462    .text.OLED_ShowString  OLED.o
+    0x08005a9e   0x00000002   PAD
+    0x08005aa0   0x00000036   Code   RO          440    .text.OLED_Update   OLED.o
+    0x08005ad6   0x00000002   PAD
+    0x08005ad8   0x00000084   Code   RO          450    .text.OLED_UpdateArea  OLED.o
+    0x08005b5c   0x000000b2   Code   RO          432    .text.OLED_WriteCommand  OLED.o
+    0x08005c0e   0x00000002   PAD
+    0x08005c10   0x00000084   Code   RO          434    .text.OLED_WriteData  OLED.o
+    0x08005c94   0x000000a2   Code   RO          520    .text.PWM_Init      PWM.o
+    0x08005d36   0x00000002   PAD
+    0x08005d38   0x00000002   Code   RO          786    .text.PendSV_Handler  stm32f10x_it.o
+    0x08005d3a   0x00000002   PAD
+    0x08005d3c   0x000001d0   Code   RO            9    .text.Pitch_Angle_Balance  Data_Proc.o
+    0x08005f0c   0x000001e8   Code   RO           11    .text.Pitch_Gyro_Balance  Data_Proc.o
+    0x080060f4   0x0000018e   Code   RO           23    .text.Power_Sample  Data_Proc.o
+    0x08006282   0x00000002   PAD
+    0x08006284   0x00000014   Code   RO          856    .text.RCC_ADCCLKConfig  stm32f10x_rcc.o
+    0x08006298   0x00000018   Code   RO          872    .text.RCC_APB1PeriphClockCmd  stm32f10x_rcc.o
+    0x080062b0   0x00000018   Code   RO          870    .text.RCC_APB2PeriphClockCmd  stm32f10x_rcc.o
+    0x080062c8   0x00000072   Code   RO          397    .text.RadioBench    NRF24L01.o
+    0x0800633a   0x00000002   PAD
+    0x0800633c   0x0000006e   Code   RO          401    .text.RadioReply    NRF24L01.o
+    0x080063aa   0x00000002   PAD
+    0x080063ac   0x0000030e   Code   RO          409    .text.Receive_NRF24L01_Data  NRF24L01.o
+    0x080066ba   0x00000002   PAD
+    0x080066bc   0x000001d0   Code   RO           13    .text.Roll_Angle_Balance  Data_Proc.o
+    0x0800688c   0x000001e8   Code   RO           15    .text.Roll_Gyro_Balance  Data_Proc.o
+    0x08006a74   0x00000002   Code   RO          782    .text.SVC_Handler   stm32f10x_it.o
+    0x08006a76   0x00000002   PAD
+    0x08006a78   0x00000036   Code   RO           21    .text.Safety_Tick   Data_Proc.o
+    0x08006aae   0x00000002   PAD
+    0x08006ab0   0x0000000a   Code   RO          522    .text.Set_Setcompare1  PWM.o
+    0x08006aba   0x00000002   PAD
+    0x08006abc   0x0000000a   Code   RO          524    .text.Set_Setcompare2  PWM.o
+    0x08006ac6   0x00000002   PAD
+    0x08006ac8   0x0000000a   Code   RO          526    .text.Set_Setcompare3  PWM.o
+    0x08006ad2   0x00000002   PAD
+    0x08006ad4   0x0000000a   Code   RO          528    .text.Set_Setcompare4  PWM.o
+    0x08006ade   0x00000002   PAD
+    0x08006ae0   0x00000002   Code   RO          788    .text.SysTick_Handler  stm32f10x_it.o
+    0x08006ae2   0x00000002   PAD
+    0x08006ae4   0x0000010c   Code   RO         1086    .text.SystemInit    system_stm32f10x.o
+    0x08006bf0   0x00000036   Code   RO          274    .text.TIM1_UP_IRQHandler  main.o
+    0x08006c26   0x00000002   PAD
+    0x08006c28   0x00000006   Code   RO         1066    .text.TIM_ClearITPendingBit  stm32f10x_tim.o
+    0x08006c2e   0x00000002   PAD
+    0x08006c30   0x00000012   Code   RO          928    .text.TIM_Cmd       stm32f10x_tim.o
+    0x08006c42   0x00000002   PAD
+    0x08006c44   0x00000018   Code   RO         1064    .text.TIM_GetITStatus  stm32f10x_tim.o
+    0x08006c5c   0x00000010   Code   RO          932    .text.TIM_ITConfig  stm32f10x_tim.o
+    0x08006c6c   0x0000000a   Code   RO          940    .text.TIM_InternalClockConfig  stm32f10x_tim.o
+    0x08006c76   0x00000002   PAD
+    0x08006c78   0x00000070   Code   RO          898    .text.TIM_OC1Init   stm32f10x_tim.o
+    0x08006ce8   0x00000074   Code   RO          900    .text.TIM_OC2Init   stm32f10x_tim.o
+    0x08006d5c   0x00000074   Code   RO          902    .text.TIM_OC3Init   stm32f10x_tim.o
+    0x08006dd0   0x0000005c   Code   RO          904    .text.TIM_OC4Init   stm32f10x_tim.o
+    0x08006e2c   0x0000000c   Code   RO          922    .text.TIM_OCStructInit  stm32f10x_tim.o
+    0x08006e38   0x00000004   Code   RO         1038    .text.TIM_SetCompare1  stm32f10x_tim.o
+    0x08006e3c   0x00000004   Code   RO         1040    .text.TIM_SetCompare2  stm32f10x_tim.o
+    0x08006e40   0x00000004   Code   RO         1042    .text.TIM_SetCompare3  stm32f10x_tim.o
+    0x08006e44   0x00000006   Code   RO         1044    .text.TIM_SetCompare4  stm32f10x_tim.o
+    0x08006e4a   0x00000002   PAD
+    0x08006e4c   0x000000aa   Code   RO          896    .text.TIM_TimeBaseInit  stm32f10x_tim.o
+    0x08006ef6   0x00000002   PAD
+    0x08006ef8   0x0000006e   Code   RO         1094    .text.Timer_Init    Timer.o
+    0x08006f66   0x00000002   PAD
+    0x08006f68   0x0000002e   Code   RO          780    .text.UsageFault_Handler  stm32f10x_it.o
+    0x08006f96   0x00000002   PAD
+    0x08006f98   0x00000234   Code   RO           17    .text.Yaw_Angle_Balance  Data_Proc.o
+    0x080071cc   0x000001e8   Code   RO           19    .text.Yaw_Gyro_Balance  Data_Proc.o
+    0x080073b4   0x00000112   Code   RO           35    .text.benchOff      Data_Proc.o
+    0x080074c6   0x00000002   PAD
+    0x080074c8   0x0000003e   Code   RO           60    .text.delay_ms      Delay.o
+    0x08007506   0x00000002   PAD
+    0x08007508   0x00000024   Code   RO           58    .text.delay_us      Delay.o
+    0x0800752c   0x000002b0   Code   RO          227    .text.dmp_enable_feature  inv_mpu_dmp_motion_driver.o
+    0x080077dc   0x00000016   Code   RO          191    .text.dmp_load_motion_driver_firmware  inv_mpu_dmp_motion_driver.o
+    0x080077f2   0x00000002   PAD
+    0x080077f4   0x000000c0   Code   RO          197    .text.dmp_set_accel_bias  inv_mpu_dmp_motion_driver.o
+    0x080078b4   0x0000006e   Code   RO          199    .text.dmp_set_fifo_rate  inv_mpu_dmp_motion_driver.o
+    0x08007922   0x00000002   PAD
+    0x08007924   0x000000de   Code   RO          195    .text.dmp_set_gyro_bias  inv_mpu_dmp_motion_driver.o
+    0x08007a02   0x00000002   PAD
+    0x08007a04   0x00000110   Code   RO          193    .text.dmp_set_orientation  inv_mpu_dmp_motion_driver.o
+    0x08007b14   0x00000160   Code   RO          203    .text.dmp_set_tap_thresh  inv_mpu_dmp_motion_driver.o
+    0x08007c74   0x00000112   Code   RO          399    .text.enableDynamicAck  NRF24L01.o
+    0x08007d86   0x00000002   PAD
+    0x08007d88   0x00000338   Code   RO          140    .text.get_st_biases  inv_mpu.o
+    0x080080c0   0x000000b4   Code   RO           74    .text.inv_orientation_matrix_to_scalar  inv_mpu.o
+    0x08008174   0x0000024c   Code   RO          276    .text.main          main.o
+    0x080083c0   0x0000005e   Code   RO          303    .text.mpu6050_read  mpu6050.o
+    0x0800841e   0x00000002   PAD
+    0x08008420   0x00000038   Code   RO          307    .text.mpu6050_read_reg  mpu6050.o
+    0x08008458   0x0000004a   Code   RO          301    .text.mpu6050_write  mpu6050.o
+    0x080084a2   0x00000002   PAD
+    0x080084a4   0x000000a4   Code   RO           92    .text.mpu_configure_fifo  inv_mpu.o
+    0x08008548   0x00000032   Code   RO          116    .text.mpu_get_accel_fsr  inv_mpu.o
+    0x0800857a   0x00000002   PAD
+    0x0800857c   0x00000034   Code   RO           72    .text.mpu_get_accel_sens  inv_mpu.o
+    0x080085b0   0x00000140   Code   RO           82    .text.mpu_init      inv_mpu.o
+    0x080086f0   0x00000174   Code   RO          146    .text.mpu_load_firmware  inv_mpu.o
+    0x08008864   0x000001e6   Code   RO           98    .text.mpu_lp_accel_mode  inv_mpu.o
+    0x08008a4a   0x00000002   PAD
+    0x08008a4c   0x00000176   Code   RO          112    .text.mpu_reset_fifo  inv_mpu.o
+    0x08008bc2   0x00000002   PAD
+    0x08008bc4   0x0000052c   Code   RO           68    .text.mpu_run_self_test  inv_mpu.o
+    0x080090f0   0x00000066   Code   RO           86    .text.mpu_set_accel_fsr  inv_mpu.o
+    0x08009156   0x00000002   PAD
+    0x08009158   0x000000ea   Code   RO           94    .text.mpu_set_bypass  inv_mpu.o
+    0x08009242   0x00000002   PAD
+    0x08009244   0x000000de   Code   RO          138    .text.mpu_set_dmp_state  inv_mpu.o
+    0x08009322   0x00000002   PAD
+    0x08009324   0x00000076   Code   RO           84    .text.mpu_set_gyro_fsr  inv_mpu.o
+    0x0800939a   0x00000002   PAD
+    0x0800939c   0x0000006a   Code   RO           88    .text.mpu_set_lpf   inv_mpu.o
+    0x08009406   0x00000002   PAD
+    0x08009408   0x000000d6   Code   RO           90    .text.mpu_set_sample_rate  inv_mpu.o
+    0x080094de   0x00000002   PAD
+    0x080094e0   0x000000ec   Code   RO           96    .text.mpu_set_sensors  inv_mpu.o
+    0x080095cc   0x0000006a   Code   RO          142    .text.mpu_write_mem  inv_mpu.o
+    0x08009636   0x00000002   PAD
+    0x08009638   0x000000ea   Code   RO           66    .text.run_self_test  inv_mpu.o
+    0x08009722   0x00000002   PAD
+    0x08009724   0x00000566   Code   RO           25    .text.supervise     Data_Proc.o
+    0x08009c8a   0x00000028   Code   RO         1550    i.__ARM_fpclassify  m_ws.l(fpclassify.o)
+    0x08009cb2   0x00000026   Code   RO         1473    i.__ARM_fpclassifyf  m_ws.l(fpclassifyf.o)
+    0x08009cd8   0x00000006   Code   RO         1476    i.__mathlib_flt_infnan  m_ws.l(funder.o)
+    0x08009cde   0x00000004   Code   RO         1477    i.__mathlib_flt_infnan2  m_ws.l(funder.o)
+    0x08009ce2   0x00000008   Code   RO         1478    i.__mathlib_flt_invalid  m_ws.l(funder.o)
+    0x08009cea   0x0000000a   Code   RO         1481    i.__mathlib_flt_underflow  m_ws.l(funder.o)
+    0x08009cf4   0x00000168   Code   RO         1490    i.__mathlib_rredf2  m_ws.l(rredf.o)
+    0x08009e5c   0x0000000e   Code   RO         1364    i._is_digit         c_wu.l(__printf_wp.o)
+    0x08009e6a   0x00000002   PAD
+    0x08009e6c   0x00000124   Code   RO         1262    i.asinf             m_ws.l(asinf.o)
+    0x08009f90   0x000002a4   Code   RO         1270    i.atan2f            m_ws.l(atan2f.o)
+    0x0800a234   0x0000017c   Code   RO         1274    i.cosf              m_ws.l(cosf.o)
+    0x0800a3b0   0x00000028   Code   RO         1287    i.fmaxf             m_ws.l(fmaxf.o)
+    0x0800a3d8   0x00000028   Code   RO         1289    i.fminf             m_ws.l(fminf.o)
+    0x0800a400   0x00000188   Code   RO         1280    i.sinf              m_ws.l(sinf.o)
+    0x0800a588   0x0000002c   Code   RO         1284    i.sqrtf             m_ws.l(sqrtf.o)
+    0x0800a5b4   0x0000002c   Code   RO         1593    locale$$code        c_wu.l(lc_numeric_c.o)
+    0x0800a5e0   0x0000002c   Code   RO         1618    locale$$code        c_wu.l(lc_ctype_c.o)
+    0x0800a60c   0x00000208   Code   RO         1417    x$fpl$exception     g_ws.l(except.o)
+    0x0800a814   0x00000178   Code   RO         1237    x$fpl$fadd          g_ws.l(faddsub_clz.o)
+    0x0800a98c   0x0000001c   Code   RO         1542    x$fpl$fcheck1       g_ws.l(fcheck1.o)
+    0x0800a9a8   0x00000054   Code   RO         1243    x$fpl$fcmp          g_ws.l(fcmp.o)
+    0x0800a9fc   0x0000007e   Code   RO         1419    x$fpl$fcmp4         g_ws.l(fcmp4.o)
+    0x0800aa7a   0x00000018   Code   RO         1544    x$fpl$fcmpinf       g_ws.l(fcmpi.o)
+    0x0800aa92   0x00000002   PAD
+    0x0800aa94   0x0000021c   Code   RO         1246    x$fpl$fdiv          g_ws.l(fdiv.o)
+    0x0800acb0   0x00000060   Code   RO         1423    x$fpl$feqf          g_ws.l(feqf.o)
+    0x0800ad10   0x0000007c   Code   RO         1249    x$fpl$ffix          g_ws.l(ffix.o)
+    0x0800ad8c   0x0000006e   Code   RO         1254    x$fpl$fflt          g_ws.l(fflt_clz.o)
+    0x0800adfa   0x00000002   PAD
+    0x0800adfc   0x0000005e   Code   RO         1253    x$fpl$ffltu         g_ws.l(fflt_clz.o)
+    0x0800ae5a   0x00000002   PAD
+    0x0800ae5c   0x00000064   Code   RO         1425    x$fpl$fgeqf         g_ws.l(fgeqf.o)
+    0x0800aec0   0x00000064   Code   RO         1427    x$fpl$fleqf         g_ws.l(fleqf.o)
+    0x0800af24   0x0000018c   Code   RO         1259    x$fpl$fmul          g_ws.l(fmul.o)
+    0x0800b0b0   0x000000f6   Code   RO         1429    x$fpl$fnaninf       g_ws.l(fnaninf.o)
+    0x0800b1a6   0x0000004a   Code   RO         1431    x$fpl$fnorm2        g_ws.l(fnorm2_clz.o)
+    0x0800b1f0   0x0000000e   Code   RO         1690    x$fpl$fpinit        g_ws.l(fpinit.o)
+    0x0800b1fe   0x0000000a   Code   RO         1433    x$fpl$fretinf       g_ws.l(fretinf.o)
+    0x0800b208   0x000000cc   Code   RO         1435    x$fpl$frnd          g_ws.l(frnd.o)
+    0x0800b2d4   0x0000003a   Code   RO         1238    x$fpl$frsb          g_ws.l(faddsub_clz.o)
+    0x0800b30e   0x00000002   PAD
+    0x0800b310   0x00000184   Code   RO         1437    x$fpl$fsqrt         g_ws.l(fsqrt_clz.o)
+    0x0800b494   0x000001e2   Code   RO         1239    x$fpl$fsub          g_ws.l(faddsub_clz.o)
+    0x0800b676   0x00000160   Code   RO         1439    x$fpl$funder        g_ws.l(funder_clz.o)
+    0x0800b7d6   0x00000002   PAD
+    0x0800b7d8   0x00000030   Code   RO         1609    x$fpl$ieeestatus    g_ws.l(istatus.o)
+    0x0800b808   0x00000004   Code   RO         1441    x$fpl$printf1       g_ws.l(printf1.o)
+    0x0800b80c   0x00000004   Code   RO         1443    x$fpl$printf2       g_ws.l(printf2.o)
+    0x0800b810   0x000000b2   Code   RO         1546    x$fpl$retnan        g_ws.l(retnan.o)
+    0x0800b8c2   0x00000002   PAD
+    0x0800b8c4   0x000000b4   Code   RO         1449    x$fpl$scalbnf       g_ws.l(scalbnf_clz.o)
+    0x0800b978   0x00000090   Code   RO         1451    x$fpl$trapveneer    g_ws.l(trapv.o)
+    0x0800ba08   0x00000000   Code   RO         1453    x$fpl$usenofp       g_ws.l(usenofp.o)
+    0x0800ba08   0x00000008   Data   RO         1322    .constdata          c_wu.l(_printf_wctomb.o)
+    0x0800ba10   0x00000028   Data   RO         1351    .constdata          c_wu.l(_printf_hex_int_ll_ptr.o)
+    0x0800ba38   0x00000011   Data   RO         1372    .constdata          c_wu.l(__printf_flags_ss_wp.o)
+    0x0800ba49   0x00000003   PAD
+    0x0800ba4c   0x00000020   Data   RO         1491    .constdata          m_ws.l(rredf.o)
+    0x0800ba6c   0x00000026   Data   RO         1529    .constdata          c_wu.l(_printf_fp_hex.o)
+    0x0800ba92   0x00000003   Data   RO          247    .rodata..L__const.dmp_set_orientation.accel_axes  inv_mpu_dmp_motion_driver.o
+    0x0800ba95   0x00000003   Data   RO          246    .rodata..L__const.dmp_set_orientation.gyro_axes  inv_mpu_dmp_motion_driver.o
+    0x0800ba98   0x0000023a   Data   RO          498    .rodata.OLED_F6x8   OLED_Data.o
+    0x0800bcd2   0x000005f0   Data   RO          497    .rodata.OLED_F8x16  OLED_Data.o
+    0x0800c2c2   0x00000010   Data   RO          187    .rodata.cst8        inv_mpu.o
+    0x0800c2d2   0x00000bf6   Data   RO          245    .rodata.dmp_memory  inv_mpu_dmp_motion_driver.o
+    0x0800cec8   0x0000000c   Data   RO          161    .rodata.hw          inv_mpu.o
+    0x0800ced4   0x0000001b   Data   RO          162    .rodata.reg         inv_mpu.o
+    0x0800ceef   0x00000001   PAD
+    0x0800cef0   0x00000028   Data   RO          163    .rodata.test        inv_mpu.o
+    0x0800cf18   0x00000020   Data   RO         1751    Region$$Table       anon$$obj.o
+    0x0800cf38   0x0000001c   Data   RO         1592    locale$$data        c_wu.l(lc_numeric_c.o)
+    0x0800cf54   0x00000110   Data   RO         1617    locale$$data        c_wu.l(lc_ctype_c.o)
 
 
-    Execution Region ER_RW (Base: 0x20000000, Size: 0x00000060, Max: 0xffffffff, ABSOLUTE)
+    Execution Region ER_RW (Base: 0x20000000, Size: 0x00000078, Max: 0xffffffff, ABSOLUTE)
 
     Base Addr    Size         Type   Attr      Idx    E Section Name        Object
 
-    0x20000000   0x00000004   Data   RW         1105    .data.Battery_average  Variable.o
-    0x20000004   0x00000001   Data   RW         1082    .data.Lock          Variable.o
-    0x20000005   0x00000005   Data   RW          389    .data.R_ADDR        NRF24L01.o
-    0x2000000a   0x00000005   Data   RW          388    .data.T_ADDR        NRF24L01.o
-    0x2000000f   0x00000001   Data   RW         1104    .data.connect_protect  Variable.o
-    0x20000010   0x00000009   Data   RW          161    .data.gyro_orientation  inv_mpu.o
+    0x20000000   0x00000004   Data   RW         1130    .data.Battery_average  Variable.o
+    0x20000004   0x00000001   Data   RW         1107    .data.Lock          Variable.o
+    0x20000005   0x00000005   Data   RW          414    .data.R_ADDR        NRF24L01.o
+    0x2000000a   0x00000005   Data   RW          413    .data.T_ADDR        NRF24L01.o
+    0x2000000f   0x00000001   Data   RW         1129    .data.connect_protect  Variable.o
+    0x20000010   0x00000009   Data   RW          166    .data.gyro_orientation  inv_mpu.o
     0x20000019   0x00000003   PAD
-    0x2000001c   0x00000004   Data   RW         1097    .data.pitch_gyro_balance_Kd  Variable.o
-    0x20000020   0x00000004   Data   RW         1095    .data.pitch_gyro_balance_Kp  Variable.o
-    0x20000024   0x00000004   Data   RW         1100    .data.roll_gyro_balance_Kd  Variable.o
-    0x20000028   0x00000004   Data   RW         1098    .data.roll_gyro_balance_Kp  Variable.o
-    0x2000002c   0x0000002c   Data   RW          160    .data.st            inv_mpu.o
-    0x20000058   0x00000004   Data   RW         1103    .data.yaw_gyro_balance_Kd  Variable.o
-    0x2000005c   0x00000004   Data   RW         1101    .data.yaw_gyro_balance_Kp  Variable.o
+    0x2000001c   0x00000010   Data   RW          165    .data.mahony_acc_dbg  inv_mpu.o
+    0x2000002c   0x00000004   Data   RW          185    .data.mahony_acc_lpf.2  inv_mpu.o
+    0x20000030   0x00000004   Data   RW          170    .data.mq0           inv_mpu.o
+    0x20000034   0x00000004   Data   RW         1122    .data.pitch_gyro_balance_Kd  Variable.o
+    0x20000038   0x00000004   Data   RW         1120    .data.pitch_gyro_balance_Kp  Variable.o
+    0x2000003c   0x00000004   Data   RW         1125    .data.roll_gyro_balance_Kd  Variable.o
+    0x20000040   0x00000004   Data   RW         1123    .data.roll_gyro_balance_Kp  Variable.o
+    0x20000044   0x0000002c   Data   RW          164    .data.st            inv_mpu.o
+    0x20000070   0x00000004   Data   RW         1128    .data.yaw_gyro_balance_Kd  Variable.o
+    0x20000074   0x00000004   Data   RW         1126    .data.yaw_gyro_balance_Kp  Variable.o
 
 
-    Execution Region ER_ZI (Base: 0x20000060, Size: 0x00001868, Max: 0xffffffff, ABSOLUTE)
+    Execution Region ER_ZI (Base: 0x20000078, Size: 0x000018b0, Max: 0xffffffff, ABSOLUTE)
 
     Base Addr    Size         Type   Attr      Idx    E Section Name        Object
 
-    0x20000060   0x00000060   Zero   RW         1439    .bss                c_wu.l(libspace.o)
-    0x200000c0   0x00000001   Zero   RW         1155    .bss.Battery_Protect  Variable.o
-    0x200000c1   0x00000003   PAD
-    0x200000c4   0x00000400   Zero   RW          469    .bss.OLED_DisplayBuf  OLED.o
-    0x200004c4   0x00000002   Zero   RW         1149    .bss.Oil_Set        Variable.o
-    0x200004c6   0x00000002   PAD
-    0x200004c8   0x00000048   Zero   RW         1160    .bss.PID_Data       Variable.o
-    0x20000510   0x00000004   Zero   RW         1124    .bss.PID_Pitch_Angle_Integral  Variable.o
-    0x20000514   0x00000004   Zero   RW         1130    .bss.PID_Pitch_Angle_err  Variable.o
-    0x20000518   0x00000004   Zero   RW         1125    .bss.PID_Pitch_Gyro_Integral  Variable.o
-    0x2000051c   0x00000004   Zero   RW         1133    .bss.PID_Pitch_Gyro_err  Variable.o
-    0x20000520   0x00000004   Zero   RW         1134    .bss.PID_Pitch_Gyro_err_last  Variable.o
-    0x20000524   0x00000004   Zero   RW         1126    .bss.PID_Roll_Angle_Integral  Variable.o
-    0x20000528   0x00000004   Zero   RW         1131    .bss.PID_Roll_Angle_err  Variable.o
-    0x2000052c   0x00000004   Zero   RW         1127    .bss.PID_Roll_Gyro_Integral  Variable.o
-    0x20000530   0x00000004   Zero   RW         1135    .bss.PID_Roll_Gyro_err  Variable.o
-    0x20000534   0x00000004   Zero   RW         1136    .bss.PID_Roll_Gyro_err_last  Variable.o
-    0x20000538   0x00000004   Zero   RW         1128    .bss.PID_Yaw_Angle_Integral  Variable.o
-    0x2000053c   0x00000004   Zero   RW         1132    .bss.PID_Yaw_Angle_err  Variable.o
-    0x20000540   0x00000004   Zero   RW         1129    .bss.PID_Yaw_Gyro_Integral  Variable.o
-    0x20000544   0x00000004   Zero   RW         1137    .bss.PID_Yaw_Gyro_err  Variable.o
-    0x20000548   0x00000004   Zero   RW         1138    .bss.PID_Yaw_Gyro_err_last  Variable.o
-    0x2000054c   0x00000002   Zero   RW         1145    .bss.PWM_OUT1       Variable.o
-    0x2000054e   0x00000002   Zero   RW         1146    .bss.PWM_OUT2       Variable.o
-    0x20000550   0x00000002   Zero   RW         1147    .bss.PWM_OUT3       Variable.o
-    0x20000552   0x00000002   Zero   RW         1148    .bss.PWM_OUT4       Variable.o
-    0x20000554   0x00000004   Zero   RW         1107    .bss.Pitch          Variable.o
-    0x20000558   0x00000004   Zero   RW         1139    .bss.Pitch_Angle_out  Variable.o
-    0x2000055c   0x00000004   Zero   RW         1142    .bss.Pitch_Balance_out  Variable.o
-    0x20000560   0x00000004   Zero   RW         1108    .bss.Roll           Variable.o
-    0x20000564   0x00000004   Zero   RW         1140    .bss.Roll_Angle_out  Variable.o
-    0x20000568   0x00000004   Zero   RW         1143    .bss.Roll_Balance_out  Variable.o
-    0x2000056c   0x00000004   Zero   RW         1109    .bss.Yaw            Variable.o
-    0x20000570   0x00000004   Zero   RW         1141    .bss.Yaw_Angle_out  Variable.o
-    0x20000574   0x00000004   Zero   RW         1144    .bss.Yaw_Balance_out  Variable.o
-    0x20000578   0x00000001   Zero   RW           41    .bss.badPower       Data_Proc.o
-    0x20000579   0x00000003   PAD
-    0x2000057c   0x00000018   Zero   RW           44    .bss.bench          Data_Proc.o
-    0x20000594   0x00000001   Zero   RW           45    .bss.disarmReason   Data_Proc.o
-    0x20000595   0x00000003   PAD
-    0x20000598   0x00000004   Zero   RW          225    .bss.dmp.0          inv_mpu_dmp_motion_driver.o
-    0x2000059c   0x00000004   Zero   RW          226    .bss.dmp.1          inv_mpu_dmp_motion_driver.o
-    0x200005a0   0x00000002   Zero   RW          227    .bss.dmp.2          inv_mpu_dmp_motion_driver.o
-    0x200005a2   0x00000002   PAD
-    0x200005a4   0x00000002   Zero   RW          228    .bss.dmp.3          inv_mpu_dmp_motion_driver.o
-    0x200005a6   0x00000002   PAD
-    0x200005a8   0x00000002   Zero   RW          229    .bss.dmp.4          inv_mpu_dmp_motion_driver.o
-    0x200005aa   0x00000001   Zero   RW          230    .bss.dmp.5          inv_mpu_dmp_motion_driver.o
-    0x200005ab   0x00000001   PAD
-    0x200005ac   0x00000004   Zero   RW          390    .bss.dynamicAck     NRF24L01.o
-    0x200005b0   0x00000004   Zero   RW         1083    .bss.fly_pitch_zero  Variable.o
-    0x200005b4   0x00000004   Zero   RW         1084    .bss.fly_roll_zero  Variable.o
-    0x200005b8   0x00000004   Zero   RW         1085    .bss.fly_yaw_zero   Variable.o
-    0x200005bc   0x00000004   Zero   RW         1119    .bss.getpitch_SET   Variable.o
-    0x200005c0   0x00000004   Zero   RW         1120    .bss.getroll_SET    Variable.o
-    0x200005c4   0x00000004   Zero   RW         1121    .bss.getyaw_SET     Variable.o
-    0x200005c8   0x00000001   Zero   RW           42    .bss.goodPower      Data_Proc.o
-    0x200005c9   0x00000003   PAD
-    0x200005cc   0x00000044   Zero   RW           39    .bss.guard          Data_Proc.o
-    0x20000610   0x00000004   Zero   RW         1113    .bss.gx             Variable.o
-    0x20000614   0x00000004   Zero   RW         1114    .bss.gy             Variable.o
-    0x20000618   0x00000004   Zero   RW         1115    .bss.gz             Variable.o
-    0x2000061c   0x00000001   Zero   RW           40    .bss.initPower      Data_Proc.o
-    0x2000061d   0x00000001   Zero   RW           37    .bss.lease          Data_Proc.o
-    0x2000061e   0x00000002   PAD
-    0x20000620   0x00000030   Zero   RW          391    .bss.linkStats      NRF24L01.o
-    0x20000650   0x00000001   Zero   RW           43    .bss.lowPower       Data_Proc.o
-    0x20000651   0x00000003   PAD
-    0x20000654   0x00000034   Zero   RW          156    .bss.mpu_test       inv_mpu.o
-    0x20000688   0x00000001   Zero   RW          392    .bss.paired         NRF24L01.o
-    0x20000689   0x00000003   PAD
-    0x2000068c   0x00000004   Zero   RW         1088    .bss.pitch_angle_balance_Kd  Variable.o
-    0x20000690   0x00000004   Zero   RW         1087    .bss.pitch_angle_balance_Ki  Variable.o
-    0x20000694   0x00000004   Zero   RW         1086    .bss.pitch_angle_balance_Kp  Variable.o
-    0x20000698   0x00000004   Zero   RW         1096    .bss.pitch_gyro_balance_Ki  Variable.o
-    0x2000069c   0x00000004   Zero   RW         1091    .bss.roll_angle_balance_Kd  Variable.o
-    0x200006a0   0x00000004   Zero   RW         1090    .bss.roll_angle_balance_Ki  Variable.o
-    0x200006a4   0x00000004   Zero   RW         1089    .bss.roll_angle_balance_Kp  Variable.o
-    0x200006a8   0x00000004   Zero   RW         1099    .bss.roll_gyro_balance_Ki  Variable.o
-    0x200006ac   0x00000004   Zero   RW          253    .bss.ticks          main.o
-    0x200006b0   0x00000001   Zero   RW           38    .bss.tripped        Data_Proc.o
-    0x200006b1   0x00000003   PAD
-    0x200006b4   0x00000004   Zero   RW         1094    .bss.yaw_angle_balance_Kd  Variable.o
-    0x200006b8   0x00000004   Zero   RW         1093    .bss.yaw_angle_balance_Ki  Variable.o
-    0x200006bc   0x00000004   Zero   RW         1092    .bss.yaw_angle_balance_Kp  Variable.o
-    0x200006c0   0x00000004   Zero   RW         1102    .bss.yaw_gyro_balance_Ki  Variable.o
-    0x200006c4   0x00000004   PAD
-    0x200006c8   0x00000200   Zero   RW            2    HEAP                boot.o
-    0x200008c8   0x00001000   Zero   RW            1    STACK               boot.o
+    0x20000078   0x00000060   Zero   RW         1494    .bss                c_wu.l(libspace.o)
+    0x200000d8   0x00000001   Zero   RW         1180    .bss.Battery_Protect  Variable.o
+    0x200000d9   0x00000003   PAD
+    0x200000dc   0x00000400   Zero   RW          494    .bss.OLED_DisplayBuf  OLED.o
+    0x200004dc   0x00000002   Zero   RW         1174    .bss.Oil_Set        Variable.o
+    0x200004de   0x00000002   PAD
+    0x200004e0   0x00000048   Zero   RW         1185    .bss.PID_Data       Variable.o
+    0x20000528   0x00000004   Zero   RW         1149    .bss.PID_Pitch_Angle_Integral  Variable.o
+    0x2000052c   0x00000004   Zero   RW         1155    .bss.PID_Pitch_Angle_err  Variable.o
+    0x20000530   0x00000004   Zero   RW         1150    .bss.PID_Pitch_Gyro_Integral  Variable.o
+    0x20000534   0x00000004   Zero   RW         1158    .bss.PID_Pitch_Gyro_err  Variable.o
+    0x20000538   0x00000004   Zero   RW         1159    .bss.PID_Pitch_Gyro_err_last  Variable.o
+    0x2000053c   0x00000004   Zero   RW         1151    .bss.PID_Roll_Angle_Integral  Variable.o
+    0x20000540   0x00000004   Zero   RW         1156    .bss.PID_Roll_Angle_err  Variable.o
+    0x20000544   0x00000004   Zero   RW         1152    .bss.PID_Roll_Gyro_Integral  Variable.o
+    0x20000548   0x00000004   Zero   RW         1160    .bss.PID_Roll_Gyro_err  Variable.o
+    0x2000054c   0x00000004   Zero   RW         1161    .bss.PID_Roll_Gyro_err_last  Variable.o
+    0x20000550   0x00000004   Zero   RW         1153    .bss.PID_Yaw_Angle_Integral  Variable.o
+    0x20000554   0x00000004   Zero   RW         1157    .bss.PID_Yaw_Angle_err  Variable.o
+    0x20000558   0x00000004   Zero   RW         1154    .bss.PID_Yaw_Gyro_Integral  Variable.o
+    0x2000055c   0x00000004   Zero   RW         1162    .bss.PID_Yaw_Gyro_err  Variable.o
+    0x20000560   0x00000004   Zero   RW         1163    .bss.PID_Yaw_Gyro_err_last  Variable.o
+    0x20000564   0x00000002   Zero   RW         1170    .bss.PWM_OUT1       Variable.o
+    0x20000566   0x00000002   Zero   RW         1171    .bss.PWM_OUT2       Variable.o
+    0x20000568   0x00000002   Zero   RW         1172    .bss.PWM_OUT3       Variable.o
+    0x2000056a   0x00000002   Zero   RW         1173    .bss.PWM_OUT4       Variable.o
+    0x2000056c   0x00000004   Zero   RW         1132    .bss.Pitch          Variable.o
+    0x20000570   0x00000004   Zero   RW         1164    .bss.Pitch_Angle_out  Variable.o
+    0x20000574   0x00000004   Zero   RW         1167    .bss.Pitch_Balance_out  Variable.o
+    0x20000578   0x00000004   Zero   RW         1133    .bss.Roll           Variable.o
+    0x2000057c   0x00000004   Zero   RW         1165    .bss.Roll_Angle_out  Variable.o
+    0x20000580   0x00000004   Zero   RW         1168    .bss.Roll_Balance_out  Variable.o
+    0x20000584   0x00000004   Zero   RW         1134    .bss.Yaw            Variable.o
+    0x20000588   0x00000004   Zero   RW         1166    .bss.Yaw_Angle_out  Variable.o
+    0x2000058c   0x00000004   Zero   RW         1169    .bss.Yaw_Balance_out  Variable.o
+    0x20000590   0x00000001   Zero   RW           41    .bss.badPower       Data_Proc.o
+    0x20000591   0x00000003   PAD
+    0x20000594   0x00000018   Zero   RW           44    .bss.bench          Data_Proc.o
+    0x200005ac   0x00000001   Zero   RW           45    .bss.disarmReason   Data_Proc.o
+    0x200005ad   0x00000003   PAD
+    0x200005b0   0x00000002   Zero   RW          252    .bss.dmp.2          inv_mpu_dmp_motion_driver.o
+    0x200005b2   0x00000002   PAD
+    0x200005b4   0x00000002   Zero   RW          253    .bss.dmp.3          inv_mpu_dmp_motion_driver.o
+    0x200005b6   0x00000002   PAD
+    0x200005b8   0x00000002   Zero   RW          254    .bss.dmp.4          inv_mpu_dmp_motion_driver.o
+    0x200005ba   0x00000001   Zero   RW          255    .bss.dmp.5          inv_mpu_dmp_motion_driver.o
+    0x200005bb   0x00000001   PAD
+    0x200005bc   0x00000004   Zero   RW          415    .bss.dynamicAck     NRF24L01.o
+    0x200005c0   0x00000004   Zero   RW           48    .bss.estVelPitch    Data_Proc.o
+    0x200005c4   0x00000004   Zero   RW           49    .bss.estVelRoll     Data_Proc.o
+    0x200005c8   0x00000004   Zero   RW         1108    .bss.fly_pitch_zero  Variable.o
+    0x200005cc   0x00000004   Zero   RW         1109    .bss.fly_roll_zero  Variable.o
+    0x200005d0   0x00000004   Zero   RW         1110    .bss.fly_yaw_zero   Variable.o
+    0x200005d4   0x00000004   Zero   RW         1144    .bss.getpitch_SET   Variable.o
+    0x200005d8   0x00000004   Zero   RW         1145    .bss.getroll_SET    Variable.o
+    0x200005dc   0x00000004   Zero   RW         1146    .bss.getyaw_SET     Variable.o
+    0x200005e0   0x00000001   Zero   RW           42    .bss.goodPower      Data_Proc.o
+    0x200005e1   0x00000003   PAD
+    0x200005e4   0x00000044   Zero   RW           39    .bss.guard          Data_Proc.o
+    0x20000628   0x00000004   Zero   RW         1138    .bss.gx             Variable.o
+    0x2000062c   0x00000004   Zero   RW         1139    .bss.gy             Variable.o
+    0x20000630   0x00000004   Zero   RW         1140    .bss.gz             Variable.o
+    0x20000634   0x00000001   Zero   RW           40    .bss.initPower      Data_Proc.o
+    0x20000635   0x00000001   Zero   RW           37    .bss.lease          Data_Proc.o
+    0x20000636   0x00000002   PAD
+    0x20000638   0x00000030   Zero   RW          416    .bss.linkStats      NRF24L01.o
+    0x20000668   0x00000001   Zero   RW           43    .bss.lowPower       Data_Proc.o
+    0x20000669   0x00000001   Zero   RW          181    .bss.mahony_acc_init  inv_mpu.o
+    0x2000066a   0x00000002   PAD
+    0x2000066c   0x00000004   Zero   RW          183    .bss.mahony_acc_lpf.0  inv_mpu.o
+    0x20000670   0x00000004   Zero   RW          184    .bss.mahony_acc_lpf.1  inv_mpu.o
+    0x20000674   0x00000004   Zero   RW          167    .bss.mahony_gbias.0  inv_mpu.o
+    0x20000678   0x00000004   Zero   RW          168    .bss.mahony_gbias.1  inv_mpu.o
+    0x2000067c   0x00000004   Zero   RW          169    .bss.mahony_gbias.2  inv_mpu.o
+    0x20000680   0x00000004   Zero   RW          186    .bss.mahony_last_tick  inv_mpu.o
+    0x20000684   0x00000001   Zero   RW          182    .bss.mahony_tick_init  inv_mpu.o
+    0x20000685   0x00000003   PAD
+    0x20000688   0x00000004   Zero   RW          179    .bss.mahony_w       inv_mpu.o
+    0x2000068c   0x00000002   Zero   RW          180    .bss.mi_fly_lock_cnt  inv_mpu.o
+    0x2000068e   0x00000002   PAD
+    0x20000690   0x00000004   Zero   RW          176    .bss.mi_fly_x       inv_mpu.o
+    0x20000694   0x00000004   Zero   RW          175    .bss.mi_fly_y       inv_mpu.o
+    0x20000698   0x00000004   Zero   RW          178    .bss.mi_gnd_x       inv_mpu.o
+    0x2000069c   0x00000004   Zero   RW          177    .bss.mi_gnd_y       inv_mpu.o
+    0x200006a0   0x00000004   Zero   RW          174    .bss.mi_z           inv_mpu.o
+    0x200006a4   0x00000034   Zero   RW          160    .bss.mpu_test       inv_mpu.o
+    0x200006d8   0x00000004   Zero   RW          171    .bss.mq1            inv_mpu.o
+    0x200006dc   0x00000004   Zero   RW          172    .bss.mq2            inv_mpu.o
+    0x200006e0   0x00000004   Zero   RW          173    .bss.mq3            inv_mpu.o
+    0x200006e4   0x00000001   Zero   RW          417    .bss.paired         NRF24L01.o
+    0x200006e5   0x00000003   PAD
+    0x200006e8   0x00000004   Zero   RW         1113    .bss.pitch_angle_balance_Kd  Variable.o
+    0x200006ec   0x00000004   Zero   RW         1112    .bss.pitch_angle_balance_Ki  Variable.o
+    0x200006f0   0x00000004   Zero   RW         1111    .bss.pitch_angle_balance_Kp  Variable.o
+    0x200006f4   0x00000004   Zero   RW         1121    .bss.pitch_gyro_balance_Ki  Variable.o
+    0x200006f8   0x00000004   Zero   RW         1116    .bss.roll_angle_balance_Kd  Variable.o
+    0x200006fc   0x00000004   Zero   RW         1115    .bss.roll_angle_balance_Ki  Variable.o
+    0x20000700   0x00000004   Zero   RW         1114    .bss.roll_angle_balance_Kp  Variable.o
+    0x20000704   0x00000004   Zero   RW         1124    .bss.roll_gyro_balance_Ki  Variable.o
+    0x20000708   0x00000004   Zero   RW           46    .bss.stickPitchCmd  Data_Proc.o
+    0x2000070c   0x00000004   Zero   RW           47    .bss.stickRollCmd   Data_Proc.o
+    0x20000710   0x00000004   Zero   RW          278    .bss.ticks          main.o
+    0x20000714   0x00000001   Zero   RW           38    .bss.tripped        Data_Proc.o
+    0x20000715   0x00000003   PAD
+    0x20000718   0x00000004   Zero   RW         1119    .bss.yaw_angle_balance_Kd  Variable.o
+    0x2000071c   0x00000004   Zero   RW         1118    .bss.yaw_angle_balance_Ki  Variable.o
+    0x20000720   0x00000004   Zero   RW         1117    .bss.yaw_angle_balance_Kp  Variable.o
+    0x20000724   0x00000004   Zero   RW         1127    .bss.yaw_gyro_balance_Ki  Variable.o
+    0x20000728   0x00000200   Zero   RW            2    HEAP                boot.o
+    0x20000928   0x00001000   Zero   RW            1    STACK               boot.o
 
 
 ==============================================================================
@@ -578,7 +582,7 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   Object Name
 
-     11256          0          0          0         99        508   Data_Proc.o
+     12634          0          0          0        115        520   Data_Proc.o
        160          0          0          0          0        156   Delay.o
         78          0          0          0          0         92   LED.o
        582          0          0          0          0        308   MPU6050_I2C.o
@@ -592,8 +596,8 @@ Image component sizes
        110          0          0          0          0         52   Timer.o
          0          0          0         30        263          0   Variable.o
         64         26        236          0       4608        228   boot.o
-      6656         12         95         53         52       1272   inv_mpu.o
-      2290          8       3068          0         15        744   inv_mpu_dmp_motion_driver.o
+      9808         12         95         77        116       1284   inv_mpu.o
+      1858          8       3068          0          7        744   inv_mpu_dmp_motion_driver.o
        642         80          0          0          4         64   main.o
        114          0          0          0          0        108   misc.o
        752          0          0          0          0        400   mpu6050.o
@@ -607,9 +611,9 @@ Image component sizes
        268          0          0          0          0         56   system_stm32f10x.o
 
     ----------------------------------------------------------------------
-     29062        142       5522         96       6152       9580   Object Totals
+     33154        142       5522        120       6224       9604   Object Totals
          0          0         32          0          0          0   (incl. Generated)
-       148          0          1          3         34          0   (incl. Padding)
+       142          0          1          3         34          0   (incl. Padding)
 
     ----------------------------------------------------------------------
 
@@ -704,22 +708,9 @@ Image component sizes
         14          0          0          0          0         76   sys_wrch.o
          2          0          0          0          0         68   use_no_semi.o
         60          4          0          0          0         80   vsnprintf.o
-       800         16          0          0          0        172   d2f_clz.o
-      1412         32          0          0          0        468   daddsub_clz.o
-        28          0          0          0          0         68   dcheck1.o
-        24          0          0          0          0         68   dcmpi.o
-       916        152          0          0          0        264   ddiv_clz.o
-       116          8          0          0          0         92   deqf.o
-        26          0          0          0          0         68   dflt_clz.o
-       468         16          0          0          0        132   dmul_clz.o
-       262          4          0          0          0        108   dnaninf.o
-       112          0          0          0          0        112   drenorm_clz.o
-        12          0          0          0          0         68   dretinf.o
-       588         56          0          0          0        148   dsqrt_clznoumaal.o
-       440          0          0          0          0        176   dunder_clz.o
        520         36          0          0          0        136   except.o
-       122          8          0          0          0         84   f2d.o
-       858         16          0          0          0        216   faddsub_clz.o
+       916         16          0          0          0        284   faddsub_clz.o
+        28          0          0          0          0         68   fcheck1.o
         84          0          0          0          0        196   fcmp.o
        126          8          0          0          0        100   fcmp4.o
         24          0          0          0          0         68   fcmpi.o
@@ -734,39 +725,42 @@ Image component sizes
         74          0          0          0          0         88   fnorm2_clz.o
         14          0          0          0          0         76   fpinit.o
         10          0          0          0          0         68   fretinf.o
+       204         12          0          0          0        108   frnd.o
+       388        108          0          0          0        116   fsqrt_clz.o
        352          0          0          0          0        116   funder_clz.o
         48          4          0          0          0         84   istatus.o
          4          0          0          0          0         68   printf1.o
          4          0          0          0          0         68   printf2.o
        178          0          0          0          0         68   retnan.o
-       272          4          0          0          0         76   scalbn_clz.o
+       180          4          0          0          0         68   scalbnf_clz.o
        144          0          0          0          0        116   trapv.o
          0          0          0          0          0          0   usenofp.o
-       624         52         80          0          0        168   asin.o
-       544         70        152          0          0        124   atan.o
-       412         38          0          0          0        144   atan2.o
-        38          6          0          0          0        272   dunder.o
+       292         38          0          0          0        120   asinf.o
+       676         78          0          0          0        116   atan2f.o
+       380         52          0          0          0        124   cosf.o
         40          0          0          0          0         80   fmaxf.o
         40          0          0          0          0         80   fminf.o
         40          0          0          0          0         68   fpclassify.o
-       170          0          0          0          0         96   poly.o
-         0          0          8          0          0          0   qnan.o
-        76          0          0          0          0         84   sqrt.o
+        38          0          0          0          0         68   fpclassifyf.o
+        28          0          0          0          0        272   funder.o
+       360         16         32          0          0         88   rredf.o
+       392         54          0          0          0        124   sinf.o
+        44          0          0          0          0         80   sqrtf.o
 
     ----------------------------------------------------------------------
-     18638        930        650          0         96      10176   Library Totals
-        44          0          7          0          0          0   (incl. Padding)
+     14234        830        438          0         96       8604   Library Totals
+        34          0          3          0          0          0   (incl. Padding)
 
     ----------------------------------------------------------------------
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   Library Name
 
       6766        260        403          0         96       4660   c_wu.l
-      9844        504          0          0          0       4400   g_ws.l
-      1984        166        240          0          0       1116   m_ws.l
+      5104        332          0          0          0       2724   g_ws.l
+      2330        238         32          0          0       1220   m_ws.l
 
     ----------------------------------------------------------------------
-     18638        930        650          0         96      10176   Library Totals
+     14234        830        438          0         96       8604   Library Totals
 
     ----------------------------------------------------------------------
 
@@ -775,15 +769,15 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   
 
-     47700       1072       6172         96       6248      14160   Grand Totals
-     47700       1072       6172         96       6248      14160   ELF Image Totals
-     47700       1072       6172         96          0          0   ROM Totals
+     47388        972       5960        120       6320      13132   Grand Totals
+     47388        972       5960        120       6320      13132   ELF Image Totals
+     47388        972       5960        120          0          0   ROM Totals
 
 ==============================================================================
 
-    Total RO  Size (Code + RO Data)                53872 (  52.61kB)
-    Total RW  Size (RW Data + ZI Data)              6344 (   6.20kB)
-    Total ROM Size (Code + RO Data + RW Data)      53968 (  52.70kB)
+    Total RO  Size (Code + RO Data)                53348 (  52.10kB)
+    Total RW  Size (RW Data + ZI Data)              6440 (   6.29kB)
+    Total ROM Size (Code + RO Data + RW Data)      53468 (  52.21kB)
 
 ==============================================================================
 

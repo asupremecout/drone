@@ -22,6 +22,9 @@ int LinkRead(uint8_t *report);
 uint16_t LinkFlightMv(void);
 uint8_t LinkFlightState(void);
 int LinkFlightFresh(void);
+int16_t LinkFlightPitch(void);
+int16_t LinkFlightRoll(void);
+int16_t LinkFlightYaw(void);
 #else
 int LinkReceive(uint8_t *p);
 void LinkReply(const uint8_t *p);
@@ -39,6 +42,9 @@ void LinkConfirm(const uint8_t *p,const uint8_t *tel);
 uint16_t LinkFlightMv(void);
 uint8_t LinkFlightState(void);
 int LinkFlightFresh(void);
+int16_t LinkFlightPitch(void);
+int16_t LinkFlightRoll(void);
+int16_t LinkFlightYaw(void);
 void LinkLost(int wasArmed);
 #else
 void LinkConfirm(const uint8_t *p,const uint8_t *tel);

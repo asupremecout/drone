@@ -22,28 +22,28 @@ uint16_t Disp_Slow_time;
 uint16_t LED_Slow_time;
 
 /*角度外环*/
-float pitch_angle_balance_Kp=2.85;
-float pitch_angle_balance_Ki=0.003;
-float pitch_angle_balance_Kd=0.048;
-float roll_angle_balance_Kp=2.85;
-float roll_angle_balance_Ki=0.003;
-float roll_angle_balance_Kd=0.048;
-float yaw_angle_balance_Kp=2.85;
-float yaw_angle_balance_Ki=0.003;
-float yaw_angle_balance_Kd=0.048;
+float pitch_angle_balance_Kp=1.60f;
+float pitch_angle_balance_Ki=0.012f;
+float pitch_angle_balance_Kd=0.040f;
+float roll_angle_balance_Kp=1.65f;
+float roll_angle_balance_Ki=0.008f;
+float roll_angle_balance_Kd=0.030f;
+float yaw_angle_balance_Kp=2.85f;
+float yaw_angle_balance_Ki=0.003f;
+float yaw_angle_balance_Kd=0.0f;
 /*角速度内环*/
-float pitch_gyro_balance_Kp=4.0;
-float pitch_gyro_balance_Ki=0;
-float pitch_gyro_balance_Kd=0.025;
-float roll_gyro_balance_Kp=4.0;
-float roll_gyro_balance_Ki=0;
-float roll_gyro_balance_Kd=0.025;
-float yaw_gyro_balance_Kp=4.0;
-float yaw_gyro_balance_Ki=0;
-float yaw_gyro_balance_Kd=0.025;
+float pitch_gyro_balance_Kp=1.80f;
+float pitch_gyro_balance_Ki=0.0f;
+float pitch_gyro_balance_Kd=0.025f;
+float roll_gyro_balance_Kp=2.20f;
+float roll_gyro_balance_Ki=0.0f;
+float roll_gyro_balance_Kd=0.025f;
+float yaw_gyro_balance_Kp=4.0f;
+float yaw_gyro_balance_Ki=0.0f;
+float yaw_gyro_balance_Kd=0.025f;
 /*零点*/
-float fly_pitch_zero=-3.5;//俯仰机械零点
-float fly_roll_zero=0; //翻滚机械零点
+float fly_pitch_zero=-2.1f;//俯仰机械零点 (36轮实飞精调定型: 5s仅偏10cm)
+float fly_roll_zero=-2.2f; //翻滚机械零点 (适配两段式Mahony振动偏置抵消)
 float fly_yaw_zero;  //航向机械零点标志位
 
 /*按键*/

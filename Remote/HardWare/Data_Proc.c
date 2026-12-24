@@ -118,26 +118,32 @@ void Data_Display(void)
 	  	OLED_ReverseArea(0,16*(OLED_Choose_Row)-16,32,16);
 			if(Lock==1)
 			{
-				OLED_ShowString(50,0,failures>=10?LINK_DOWN_TEXT:!validConfig(config)?"BAD PID":holdEnable?"LOCK H":"LOCK",OLED_8X16);	
+				OLED_ShowString(40,0,failures>=10?LINK_DOWN_TEXT:!validConfig(config)?"BAD PID":holdEnable?"LOCK H":"LOCK",OLED_8X16);
 				if(holdEnable)
-					OLED_ShowString(50,16,"HLD: 0%",OLED_8X16);
+					OLED_Printf(40,16,OLED_6X8,"HLD: 0%% E:%3d",Yaw_Control-100);
 				else
-					OLED_Printf(50,16 ,OLED_8X16,"Raw:%d",LX);
+					OLED_Printf(40,16,OLED_6X8,"Raw:%3d E:%3d",LX,Yaw_Control-100);
 			}
 			else
 			{
-				OLED_ShowString(50,0,holdEnable?"ARM HLD":"ARM REQ",OLED_8X16);
+				OLED_ShowString(40,0,holdEnable?"ARM HLD":"ARM REQ",OLED_8X16);
 				if(holdEnable)
-					OLED_Printf(50,16 ,OLED_8X16,"H:%2u/%2u",(unsigned)holdCurrent,(unsigned)holdTarget);
+					OLED_Printf(40,16,OLED_6X8,"H:%2u/%2u E:%3d",(unsigned)holdCurrent,(unsigned)holdTarget,Yaw_Control-100);
 				else
-					OLED_Printf(50,16 ,OLED_8X16,"Oil:%d",LX);
+					OLED_Printf(40,16,OLED_6X8,"Oil:%3d E:%3d",LX,Yaw_Control-100);
 			}
-            OLED_Printf(50,32,OLED_6X8,"R:%4.2fV",Battery_Value);
-            if(LinkFlightFresh())
-                OLED_Printf(50,40,OLED_6X8,"F:%4.2fV S%u",LinkFlightMv()*0.001f,(unsigned)LinkFlightState());
-            else
-                OLED_ShowString(50,40,"F:--.--V   ",OLED_6X8);
-			OLED_Printf(50,48 ,OLED_8X16,"Enc:%d",Yaw_Control-100);		
+            OLED_Printf(40,24,OLED_6X8,"Rem:%4.2fV",Battery_Value);
+            if(LinkFlightFresh()){
+                OLED_Printf(40,32,OLED_6X8,"Fly:%4.2fV S%u",LinkFlightMv()*0.001f,(unsigned)LinkFlightState());
+                OLED_Printf(40,40,OLED_6X8,"Pit:%6.1f",LinkFlightPitch()*0.01f);
+                OLED_Printf(40,48,OLED_6X8,"Rol:%6.1f",LinkFlightRoll()*0.01f);
+                OLED_Printf(40,56,OLED_6X8,"Yaw:%6.1f",LinkFlightYaw()*0.01f);
+            }else{
+                OLED_ShowString(40,32,"Fly:--.--V --",OLED_6X8);
+                OLED_ShowString(40,40,"Pit:  --.-",OLED_6X8);
+                OLED_ShowString(40,48,"Rol:  --.-",OLED_6X8);
+                OLED_ShowString(40,56,"Yaw:  --.-",OLED_6X8);
+            }
 		  	
 		  break;
 		

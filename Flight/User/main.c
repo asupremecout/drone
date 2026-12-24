@@ -80,7 +80,7 @@ int main(void){
     for(;;){
         Data_Receive();
         if(ticks-adc>=10){adc=ticks;Power_Sample();}
-        if(ticks-imu>=2){imu=ticks;Attitude_Data_Proc();}
+        if(ticks-imu>=4){imu=ticks;Attitude_Data_Proc();}
         if(ticks-ctrl>=4){ctrl=ticks;Data_Proc();}
         int state=Flight_State();
         LED_Light(state==6 || (ticks/(state==5?500u:100u))%2);

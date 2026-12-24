@@ -139,6 +139,9 @@ int RadioRead(uint8_t *p){
 uint16_t LinkFlightMv(void){return flightTelem.batt_mv;}
 uint8_t LinkFlightState(void){return flightTelem.state;}
 int LinkFlightFresh(void){return flightTelem.seq!=0 && ticks-flightTelem.tick<1000u;}
+int16_t LinkFlightPitch(void){return flightTelem.pitch_cdeg;}
+int16_t LinkFlightRoll(void){return flightTelem.roll_cdeg;}
+int16_t LinkFlightYaw(void){return flightTelem.yaw_cdeg;}
 void LinkLost(int wasArmed){
     paired=0;
     if(wasArmed) flightTelem.remReason=DR_REM_DROP;

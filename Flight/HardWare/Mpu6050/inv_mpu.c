@@ -2904,6 +2904,20 @@ void get_ms(unsigned long *time){}
 //返回值:0,正常
 //    其他,失败	
 
+extern volatile uint32_t ticks;
+extern uint16_t Oil_Set;
+static float mq0 = 1.0f, mq1 = 0.0f, mq2 = 0.0f, mq3 = 0.0f;
+static float mi_gnd_x = 0.0f, mi_gnd_y = 0.0f, mi_z = 0.0f;
+static float mi_fly_x = 0.0f, mi_fly_y = 0.0f;
+static float mahony_w = 0.0f;
+static uint16_t mi_fly_lock_cnt = 0;
+static float mahony_gbias[3] = {0.0f, 0.0f, 0.0f};
+static float mahony_acc_lpf[3] = {0.0f, 0.0f, 1.0f};
+static uint8_t mahony_acc_init = 0;
+static uint32_t mahony_last_tick = 0;
+static uint8_t mahony_tick_init = 0;
+volatile float mahony_acc_dbg[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+
 u8 MPU6050_DMP_Init(void){
     u8 id=0;
     MPU6050_IIC_IO_Init();
@@ -2918,52 +2932,218 @@ u8 MPU6050_DMP_Init(void){
     if (dmp_enable_feature(DMP_FEATURE_6X_LP_QUAT|DMP_FEATURE_SEND_CAL_GYRO|DMP_FEATURE_GYRO_CAL)) return 9;
     if (dmp_set_fifo_rate(DEFAULT_MPU_HZ)) return 10;
     if (run_self_test()) return mpu_test.code;
-    if (mpu_set_dmp_state(1)) return 14;
+
+    /* Disable DMP (which locks accel to +-2g and clips on coreless motor vibration)
+     * and switch to direct +-8g / +-2000dps + 20Hz DLPF + 250Hz STM32 Mahony fusion. */
+    if (mpu_set_dmp_state(0)) return 14;
+    {
+        unsigned char zero = 0;
+        if (i2c_write(st.hw->addr, st.reg->fifo_en, 1, &zero)) return 14;
+        if (i2c_write(st.hw->addr, st.reg->user_ctrl, 1, &zero)) return 14;
+        if (i2c_write(st.hw->addr, st.reg->int_enable, 1, &zero)) return 14;
+    }
+    if (mpu_set_gyro_fsr(2000)) return 14;
+    if (mpu_set_accel_fsr(8)) return 14;
+    if (mpu_set_sample_rate(250)) return 14;
+    if (mpu_set_lpf(20)) return 14;
+    delay_ms(40);
+
+    /* 100-sample (~200ms) static calibration for exact gyro bias & true-gravity initial quaternion. */
+    {
+        float gx_sum = 0.0f, gy_sum = 0.0f, gz_sum = 0.0f;
+        float ax_sum = 0.0f, ay_sum = 0.0f, az_sum = 0.0f;
+        int valid = 0;
+        for (int i = 0; i < 100; i++) {
+            unsigned char buf[14];
+            if (!mpu6050_read(MPU_ADDR, 0x3B, 14, buf)) {
+                short ax = (short)((buf[0] << 8) | buf[1]);
+                short ay = (short)((buf[2] << 8) | buf[3]);
+                short az = (short)((buf[4] << 8) | buf[5]);
+                short gx = (short)((buf[8] << 8) | buf[9]);
+                short gy = (short)((buf[10] << 8) | buf[11]);
+                short gz = (short)((buf[12] << 8) | buf[13]);
+                ax_sum += (float)ax; ay_sum += (float)ay; az_sum += (float)az;
+                gx_sum += (float)gx; gy_sum += (float)gy; gz_sum += (float)gz;
+                valid++;
+            }
+            delay_ms(2);
+        }
+        if (valid < 50) return 15;
+        mahony_gbias[0] = gx_sum / (float)valid;
+        mahony_gbias[1] = gy_sum / (float)valid;
+        mahony_gbias[2] = gz_sum / (float)valid;
+        float ax = ax_sum / (float)valid / 4096.0f;
+        float ay = ay_sum / (float)valid / 4096.0f;
+        float az = az_sum / (float)valid / 4096.0f;
+        float amag = sqrtf(ax * ax + ay * ay + az * az);
+        if (amag > 0.5f) {
+            ax /= amag; ay /= amag; az /= amag;
+            float roll0  = atan2f(ay, az);
+            float pitch0 = atan2f(-ax, sqrtf(ay * ay + az * az));
+            float cr = cosf(roll0 * 0.5f),  sr = sinf(roll0 * 0.5f);
+            float cp = cosf(pitch0 * 0.5f), sp = sinf(pitch0 * 0.5f);
+            mq0 = cp * cr;
+            mq1 = cp * sr;
+            mq2 = sp * cr;
+            mq3 = -sp * sr;
+        } else {
+            mq0 = 1.0f; mq1 = 0.0f; mq2 = 0.0f; mq3 = 0.0f;
+        }
+        mi_gnd_x = mi_gnd_y = mi_fly_x = mi_fly_y = mi_z = 0.0f;
+        mahony_w = 0.0f;
+        mi_fly_lock_cnt = 0;
+        mahony_acc_init = 0;
+        mahony_tick_init = 0;
+    }
     return 0;
 }
 
-//得到dmp处理后的数据(注意,本函数需要比较多堆栈,局部变量有点多)
-//pitch:俯仰角 精度:0.1°   范围:-90.0° <---> +90.0°
-//roll:横滚角  精度:0.1°   范围:-180.0°<---> +180.0°
-//yaw:航向角   精度:0.1°   范围:-180.0°<---> +180.0°
-//返回值:0,正常
-//    其他,失败
-u8 MPU6050_DMP_Get_Data(float *pitch,float *roll,float *yaw,float *_gx,float *_gy,float *_gz)//（5MS  200HZ调用一下，给 DEFAULT_MPU_HZ 频率保持一致，或者int中断引脚读取）
-{                              //  （此处在主函数中一直调用，在中断函数里更新 频率未变）
-	float q0=1.0f,q1=0.0f,q2=0.0f,q3=0.0f;
-	unsigned long sensor_timestamp;
-	short gyro[3], accel[3], sensors;
-	unsigned char more;
-	long quat[4]; 
-	if(dmp_read_fifo(gyro, accel, quat, &sensor_timestamp, &sensors,&more))return 1;	 
-	/* Gyro and accel data are written to the FIFO by the DMP in chip frame and hardware units.
-	 * This behavior is convenient because it keeps the gyro and accel outputs of dmp_read_fifo and mpu_read_fifo consistent.
-	**/
-	/*if (sensors & INV_XYZ_GYRO )
-	send_packet(PACKET_TYPE_GYRO, gyro);
-	if (sensors & INV_XYZ_ACCEL)
-	send_packet(PACKET_TYPE_ACCEL, accel); */
-	/* Unlike gyro and accel, quaternions are written to the FIFO in the body frame, q30.
-	 * The orientation is set by the scalar passed to dmp_set_orientation during initialization. 
-	**/
-//	if(sensors & INV_XYZ_GYRO)
-//	{
-//		*_gx = (float)gyro[0] / 16.4f; // X轴滤波角速度（°/s）
-//		*_gy = (float)gyro[1] / 16.4f; // Y轴滤波角速度（°/s）
-//		*_gz = (float)gyro[2] / 16.4f; // Z轴滤波角速度（°/s）
-//	}
-	if(more || (sensors&INV_XYZ_GYRO)!=INV_XYZ_GYRO) return 2;
-    *_gx=gyro[0]/16.4f; *_gy=gyro[1]/16.4f; *_gz=gyro[2]/16.4f;
-    if(sensors&INV_WXYZ_QUAT) 
-	{
-		q0 = quat[0] / q30;	//q30格式转换为浮点数
-		q1 = quat[1] / q30;
-		q2 = quat[2] / q30;
-		q3 = quat[3] / q30; 
-		//计算得到俯仰角/横滚角/航向角
-		*pitch = asin(-2 * q1 * q3 + 2 * q0* q2)* 57.3;	// pitch
-		*roll  = atan2(2 * q2 * q3 + 2 * q0 * q1, -2 * q1 * q1 - 2 * q2* q2 + 1)* 57.3;	// roll
-		*yaw   = atan2(2*(q1*q2 + q0*q3),q0*q0+q1*q1-q2*q2-q3*q3) * 57.3;	//yaw
-	}else return 2;
-	return 0;
+// Direct +-8g / +-2000dps raw burst read + overdamped Mahony filter with online gyro-bias cancellation
+u8 MPU6050_DMP_Get_Data(float *pitch,float *roll,float *yaw,float *_gx,float *_gy,float *_gz)
+{
+    unsigned char buf[14];
+    if (mpu6050_read(MPU_ADDR, 0x3B, 14, buf)) return 1;
+
+    short ax_raw = (short)((buf[0] << 8) | buf[1]);
+    short ay_raw = (short)((buf[2] << 8) | buf[3]);
+    short az_raw = (short)((buf[4] << 8) | buf[5]);
+    short gx_raw = (short)((buf[8] << 8) | buf[9]);
+    short gy_raw = (short)((buf[10] << 8) | buf[11]);
+    short gz_raw = (short)((buf[12] << 8) | buf[13]);
+
+    float ax_in = (float)ax_raw / 4096.0f;
+    float ay_in = (float)ay_raw / 4096.0f;
+    float az_in = (float)az_raw / 4096.0f;
+    if (!mahony_acc_init) {
+        mahony_acc_lpf[0] = ax_in;
+        mahony_acc_lpf[1] = ay_in;
+        mahony_acc_lpf[2] = az_in;
+        mahony_acc_init = 1;
+    } else {
+        /* ~6 Hz software LPF on +-8g accel averages out symmetric motor vibration spikes before gating. */
+        mahony_acc_lpf[0] = 0.85f * mahony_acc_lpf[0] + 0.15f * ax_in;
+        mahony_acc_lpf[1] = 0.85f * mahony_acc_lpf[1] + 0.15f * ay_in;
+        mahony_acc_lpf[2] = 0.85f * mahony_acc_lpf[2] + 0.15f * az_in;
+    }
+    float ax = mahony_acc_lpf[0];
+    float ay = mahony_acc_lpf[1];
+    float az = mahony_acc_lpf[2];
+
+    float gx_dps = ((float)gx_raw - mahony_gbias[0]) / 16.4f;
+    float gy_dps = ((float)gy_raw - mahony_gbias[1]) / 16.4f;
+    float gz_dps = ((float)gz_raw - mahony_gbias[2]) / 16.4f;
+
+    float dt = 0.004f;
+    uint32_t now = ticks;
+    if (!mahony_tick_init) {
+        mahony_tick_init = 1;
+        mahony_last_tick = now;
+    } else {
+        uint32_t dms = now - mahony_last_tick;
+        mahony_last_tick = now;
+        if (dms >= 1u && dms <= 20u) dt = (float)dms * 0.001f;
+    }
+
+    float wx = gx_dps * 0.0174532925f;
+    float wy = gy_dps * 0.0174532925f;
+    float wz = gz_dps * 0.0174532925f;
+
+    float amag = sqrtf(ax * ax + ay * ay + az * az);
+    mahony_acc_dbg[0] = ax;
+    mahony_acc_dbg[1] = ay;
+    mahony_acc_dbg[2] = az;
+    mahony_acc_dbg[3] = amag;
+
+    /* Two-stage throttle-blended Mahony bias estimator:
+     * - Smooth w ramps up fast on takeoff and coasts down (~0.11s) on motor cut to match
+     *   coreless motor spin-down without +4 deg or -5 deg landing kicks.
+     * - Stage 1 (first 1.4s at REAL hover throttle Oil >= 40%): fast lock (Kp=2.60, Ki=1.40)
+     *   onto the chip's +14 dps hover vibration gyro bias (never triggered early on ground).
+     * - Stage 2 (steady flight & all subsequent hops): overdamped flight-grade gains
+     *   (Kp=1.20, Ki=0.25, zeta=1.20) — 5.6x less integral lag than 1.40 so zero 2.5s
+     *   air-drag pendulum, while still tracking battery-sag RPM drift cleanly. */
+    float w_tgt = 0.0f;
+    if (Oil_Set >= 1476u)      w_tgt = 1.0f;
+    else if (Oil_Set > 1332u)  w_tgt = (float)(Oil_Set - 1332u) / 144.0f;
+    if (w_tgt >= mahony_w)     mahony_w += 0.15f * (w_tgt - mahony_w);
+    else                       mahony_w += 0.035f * (w_tgt - mahony_w);
+    float w = mahony_w;
+
+    float bx = mi_gnd_x + w * mi_fly_x;
+    float by = mi_gnd_y + w * mi_fly_y;
+    float bz = mi_z;
+
+    if (amag > 0.65f && amag < 1.40f) {
+        float inv_a = 1.0f / amag;
+        ax *= inv_a; ay *= inv_a; az *= inv_a;
+
+        float vx = 2.0f * (mq1 * mq3 - mq0 * mq2);
+        float vy = 2.0f * (mq0 * mq1 + mq2 * mq3);
+        float vz = mq0 * mq0 - mq1 * mq1 - mq2 * mq2 + mq3 * mq3;
+
+        float ex = ay * vz - az * vy;
+        float ey = az * vx - ax * vz;
+        float ez = ax * vy - ay * vx;
+
+        float Kp = 2.00f;
+        if (Oil_Set >= 1440u) {
+            uint8_t locked = (mi_fly_lock_cnt >= 350u);
+            if (!locked) mi_fly_lock_cnt++;
+            Kp = locked ? 1.20f : 2.60f;
+            float Ki = locked ? 0.25f : 1.40f;
+            mi_fly_x += Ki * ex * dt;
+            mi_fly_y += Ki * ey * dt;
+            if (mi_fly_x > 0.50f) mi_fly_x = 0.50f; else if (mi_fly_x < -0.50f) mi_fly_x = -0.50f;
+            if (mi_fly_y > 0.50f) mi_fly_y = 0.50f; else if (mi_fly_y < -0.50f) mi_fly_y = -0.50f;
+        } else if (w < 0.05f) {
+            mi_gnd_x += 0.15f * ex * dt;
+            mi_gnd_y += 0.15f * ey * dt;
+            if (mi_gnd_x > 0.05f) mi_gnd_x = 0.05f; else if (mi_gnd_x < -0.05f) mi_gnd_x = -0.05f;
+            if (mi_gnd_y > 0.05f) mi_gnd_y = 0.05f; else if (mi_gnd_y < -0.05f) mi_gnd_y = -0.05f;
+        }
+        mi_z += 0.05f * ez * dt;
+        if (mi_z > 0.05f) mi_z = 0.05f; else if (mi_z < -0.05f) mi_z = -0.05f;
+
+        bx = mi_gnd_x + w * mi_fly_x;
+        by = mi_gnd_y + w * mi_fly_y;
+        bz = mi_z;
+
+        wx += Kp * ex + bx;
+        wy += Kp * ey + by;
+        wz += Kp * ez + bz;
+    } else {
+        wx += bx;
+        wy += by;
+        wz += bz;
+    }
+
+    /* Output online bias-compensated gyro rates to inner PID loop so vibration bias does not tilt the quad. */
+    *_gx = gx_dps + bx * 57.2957795f;
+    *_gy = gy_dps + by * 57.2957795f;
+    *_gz = gz_dps + bz * 57.2957795f;
+
+    float h = 0.5f * dt;
+    float q0 = mq0, q1 = mq1, q2 = mq2, q3 = mq3;
+    mq0 += (-q1 * wx - q2 * wy - q3 * wz) * h;
+    mq1 += ( q0 * wx + q2 * wz - q3 * wy) * h;
+    mq2 += ( q0 * wy - q1 * wz + q3 * wx) * h;
+    mq3 += ( q0 * wz + q1 * wy - q2 * wx) * h;
+
+    float qnorm = sqrtf(mq0 * mq0 + mq1 * mq1 + mq2 * mq2 + mq3 * mq3);
+    if (qnorm > 1e-6f) {
+        float inv_q = 1.0f / qnorm;
+        mq0 *= inv_q; mq1 *= inv_q; mq2 *= inv_q; mq3 *= inv_q;
+    } else {
+        mq0 = 1.0f; mq1 = 0.0f; mq2 = 0.0f; mq3 = 0.0f;
+    }
+
+    float sinp = -2.0f * mq1 * mq3 + 2.0f * mq0 * mq2;
+    if (sinp > 1.0f) sinp = 1.0f;
+    else if (sinp < -1.0f) sinp = -1.0f;
+    *pitch = asinf(sinp) * 57.2957795f;
+    *roll  = atan2f(2.0f * mq2 * mq3 + 2.0f * mq0 * mq1,
+                    1.0f - 2.0f * mq1 * mq1 - 2.0f * mq2 * mq2) * 57.2957795f;
+    *yaw   = atan2f(2.0f * (mq1 * mq2 + mq0 * mq3),
+                    mq0 * mq0 + mq1 * mq1 - mq2 * mq2 - mq3 * mq3) * 57.2957795f;
+    return 0;
 }

@@ -3,9 +3,21 @@
 static Guard guard;
 static volatile uint8_t lease, tripped;
 static uint8_t goodPower,lowPower,badPower,initPower,disarmReason;
+static float stickPitchCmd,stickRollCmd,estVelPitch,estVelRoll;
+static float mapStickExpo(uint8_t raw,float maxDeg){
+    float u=0.0f;
+    if(raw<46u)      u=((float)((int)raw-46))/46.0f;
+    else if(raw>54u) u=((float)((int)raw-54))/46.0f;
+    else             return 0.0f;
+    float a=fabsf(u);
+    /* Soft indoor Expo: 40% linear + 60% quadratic (50% stick -> ~4.5 deg, full -> maxDeg). */
+    return u*(0.40f+0.60f*a)*maxDeg;
+}
 static void clearControl(void){
     lease=0;
     Lock=1; Oil_Set=0;
+    stickPitchCmd=stickRollCmd=estVelPitch=estVelRoll=0.0f;
+    getpitch_SET=getroll_SET=0.0f;
     PWM_OUT1=PWM_OUT2=PWM_OUT3=PWM_OUT4=0;
     PID_Pitch_Angle_Integral=PID_Roll_Angle_Integral=PID_Yaw_Angle_Integral=0;
     PID_Pitch_Gyro_Integral=PID_Roll_Gyro_Integral=PID_Yaw_Gyro_Integral=0;
@@ -92,7 +104,13 @@ void Attitude_Data_Proc(void){
         guard.imuOK=0; supervise(); return;
     }
     supervise();
-    Pitch=p; Roll=r; Yaw=y; gx=xg; gy=yg; gz=zg;
+    Pitch=p; Roll=r; Yaw=y;
+    if(!guard.imuOK){gx=xg; gy=yg; gz=zg;}
+    else{
+        gx=0.55f*gx+0.45f*xg;
+        gy=0.55f*gy+0.45f*yg;
+        gz=0.55f*gz+0.45f*zg;
+    }
     guard.imu=ticks; guard.imuOK=1;
 }
 int Flight_State(void);
@@ -135,8 +153,10 @@ void Data_Receive(void){
         return;
     }
     if(!was) fly_yaw_zero=Yaw;
-    getpitch_SET=p[4]<=40 ? 0.25f*p[4]-10 : p[4]>=60 ? 0.25f*p[4]-15 : 0;
-    getroll_SET=p[5]<=40 ? 10-0.25f*p[5] : p[5]>=60 ? 15-0.25f*p[5] : 0;
+    stickPitchCmd=mapStickExpo(p[4],13.0f);
+    stickRollCmd=-mapStickExpo(p[5],13.0f);
+    getpitch_SET=stickPitchCmd;
+    getroll_SET=stickRollCmd;
     getyaw_SET=(int)p[6]-100;
     Oil_Set=p[3]*36u;
     Lock=0;
@@ -146,6 +166,23 @@ void Data_Proc(void){
     supervise();
     if(bench.active){benchUpdate();return;}
     if(!guard.armed || !Oil_Set) return;
+    /* Leaky virtual-velocity auto-brake: counter-tilts up to +-3 deg on stick release
+     * to arrest coasting momentum smoothly, strictly decaying to 0 with zero runaway. */
+    if(Oil_Set > PID_I_Oil_Min){
+        const float dt=0.004f;
+        float brakePitch=(stickPitchCmd==0.0f)?(-0.20f*estVelPitch):0.0f;
+        float brakeRoll =(stickRollCmd ==0.0f)?(-0.20f*estVelRoll) :0.0f;
+        if(brakePitch> 1.5f) brakePitch= 1.5f; else if(brakePitch<-1.5f) brakePitch=-1.5f;
+        if(brakeRoll > 1.5f) brakeRoll = 1.5f; else if(brakeRoll <-1.5f) brakeRoll =-1.5f;
+        getpitch_SET=stickPitchCmd+brakePitch;
+        getroll_SET =stickRollCmd +brakeRoll;
+        estVelPitch+=(getpitch_SET-1.40f*estVelPitch)*dt;
+        estVelRoll +=(getroll_SET -1.40f*estVelRoll )*dt;
+    }else{
+        estVelPitch=estVelRoll=0.0f;
+        getpitch_SET=stickPitchCmd;
+        getroll_SET =stickRollCmd;
+    }
     Fly_task();
     /* Recheck deadlines after the floating-point work, before publishing. */
     __disable_irq();
