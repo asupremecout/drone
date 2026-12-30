@@ -138,8 +138,8 @@ void LinkConfirm(const uint8_t *p,const uint8_t *tel){
     uint8_t a[TEL_ACK_LEN];
     a[0]=TEL_MAGIC;
     a[1]=p[1];
-    memcpy(a+2,tel,14);
-    put16(a+16,crc16(a,16));
+    memcpy(a+2,tel,TEL_PAYLOAD_LEN);
+    put16(a+2+TEL_PAYLOAD_LEN,crc16(a,2+TEL_PAYLOAD_LEN));
     Write_NRF24L01_Val(FLUSH_TX,NOP);
     Write_NRF24L01_Buf(W_ACK_PAYLOAD,a,TEL_ACK_LEN);
     linkStats.txFrames++;

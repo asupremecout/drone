@@ -22,17 +22,17 @@ uint16_t Disp_Slow_time;
 uint16_t LED_Slow_time;
 
 /*角度外环*/
-float pitch_angle_balance_Kp=1.60f;
-float pitch_angle_balance_Ki=0.012f;
-float pitch_angle_balance_Kd=0.040f;
-float roll_angle_balance_Kp=1.65f;
+float pitch_angle_balance_Kp=2.60f;
+float pitch_angle_balance_Ki=0.006f;
+float pitch_angle_balance_Kd=0.060f;
+float roll_angle_balance_Kp=2.60f;
 float roll_angle_balance_Ki=0.008f;
-float roll_angle_balance_Kd=0.030f;
+float roll_angle_balance_Kd=0.050f;
 float yaw_angle_balance_Kp=2.85f;
 float yaw_angle_balance_Ki=0.003f;
-float yaw_angle_balance_Kd=0.0f;
+float yaw_angle_balance_Kd=0.025f;
 /*角速度内环*/
-float pitch_gyro_balance_Kp=1.80f;
+float pitch_gyro_balance_Kp=2.20f;
 float pitch_gyro_balance_Ki=0.0f;
 float pitch_gyro_balance_Kd=0.025f;
 float roll_gyro_balance_Kp=2.20f;
@@ -42,13 +42,30 @@ float yaw_gyro_balance_Kp=4.0f;
 float yaw_gyro_balance_Ki=0.0f;
 float yaw_gyro_balance_Kd=0.025f;
 /*零点*/
-float fly_pitch_zero=-2.1f;//俯仰机械零点 (36轮实飞精调定型: 5s仅偏10cm)
-float fly_roll_zero=-2.2f; //翻滚机械零点 (适配两段式Mahony振动偏置抵消)
+float fly_pitch_zero=0.0f;  //俯仰机械零点 (已实飞标定)
+float fly_roll_zero=-2.3f;  //翻滚机械零点 (已实飞标定)
 float fly_yaw_zero;  //航向机械零点标志位
+
+/*光流定点 & 激光定高参数 (遥控器OLED专属NAV页与PC均可直接调参，无线实时同步到飞控)*/
+float flow_en=1.0f;       // 0=关, 1=开
+float alt_en=1.0f;        // 0=关, 1=开
+float flow_kp=10.5f;      // 速度环 Kp (°/(m/s))
+float flow_ki=2.2f;       // 串级位置/积分 Ki (控制外环回航速度与内环积分)
+float flow_max_deg=7.0f;  // 光流最大修正倾角 (°)
+float flow_min_cm=4.0f;   // 光流最小切入高度 (cm, 4~50)
+float alt_min_cm=20.0f;   // 激光定高最小切入高度 (cm, 6~50)
+float alt_kp=220.0f;      // 定高 P (PWM/m)
+float alt_ki=80.0f;       // 定高 I (PWM/(m*s))
+float alt_kd=260.0f;      // 定高 D (PWM/(m/s))
+float alt_max_pwm=240.0f; // 定高最大油门修正 (PWM)
 
 /*按键*/
 uint8_t Key_Num;
 uint8_t Lock=1;   //1为上锁，0为解锁
+uint8_t thrLockMode=0;
+uint8_t thrLockVal=0;
+uint8_t autoLandMode=0;
+uint8_t landThr=0;
 uint8_t Key_NumberCurr=7;//获取当前按键值
 uint8_t Key_LED=7;
 
@@ -57,6 +74,7 @@ volatile uint32_t holdEnable=0;
 volatile uint32_t holdTarget=0;
 volatile uint32_t holdCurrent=0;
 volatile uint32_t holdEstop=0;
+volatile uint32_t yawResetReq=0;
 
 /*连接保护功能*/
 uint8_t connect_value;
@@ -101,7 +119,7 @@ uint8_t PID_Data_Send[2];
 /*OLED显示*/
 uint8_t OLED_Choose_Row=1;//显示的行
 uint8_t OLED_Choose_Page=0;//选择页
-uint8_t OLED_Choose_Data[5];//数据修改页
+uint8_t OLED_Choose_Data[6];//数据修改页
 //0--主菜单的，不可修改
 //1--遥感的，不可修改
 //2--机械零点，可修改

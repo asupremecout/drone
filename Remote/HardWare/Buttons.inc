@@ -7,7 +7,9 @@ void Key_Tick(void){
     uint8_t k=Key_GetState();
     uint32_t now=ticks;
     if(k==7){
-        Lock=1; holdTarget=0; holdCurrent=0; Key_LED=7; Key_Num=0;
+        Lock=1; holdTarget=0; holdCurrent=0;
+        thrLockMode=0; autoLandMode=0; thrLockVal=0; landThr=0;
+        Key_LED=7; Key_Num=0;
         holding=released=0;
     }
     if(k!=last){
@@ -23,10 +25,16 @@ void Key_Tick(void){
     if(!stableKey)return;
     if(!k){released=1;return;}
     if(k==8){
-        if(!Lock || !released || !CanArm()){holding=released=0;return;}
-        if(!holding){start=now;holding=1;}
-        if(now-start>=1000){Key_Num=8;holding=released=0;}
-    }else if(k!=7 && (Lock || (holdEnable && (k==1 || k==2))) && released && !reported){
+        if(Lock){
+            if(!released || !CanArm()){holding=released=0;return;}
+            if(!holding){start=now;holding=1;}
+            if(now-start>=1000){Key_Num=8;holding=released=0;}
+        }else if(released && !reported){
+            /* 已解锁飞行中：短按解锁键(K8) -> 锁油门定高 */
+            reported=1; released=0; Key_Num=8;
+        }
+    }else if(k!=7 && (Lock || k==5 || ((holdEnable || thrLockMode) && (k==1 || k==2))) && released && !reported){
+        /* 已解锁飞行中允许：K5(返回键)=一键降落, K1/K2=锁油门微调 */
         reported=1; released=0; Key_Num=k;
     }
 }

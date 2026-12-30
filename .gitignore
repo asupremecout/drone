@@ -32,3 +32,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Build & local flight logs
+*.log
+flight_logs/
+flowtof_logs/
+tuner/flight_logs_bundle.js

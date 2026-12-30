@@ -20,7 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TUNER_DIR = Path(__file__).resolve().parent
 PROFILES_DIR = TUNER_DIR / "profiles"
 PROFILES_DIR.mkdir(exist_ok=True)
-MAP_FILE = ROOT / "Remote" / "Objects" / "Remote.map"
+KEIL_MAP = ROOT / "Remote" / "Listings" / "Remote_Keil.map"
+GCC_MAP  = ROOT / "Remote" / "Objects" / "Remote.map"
+MAP_FILE = KEIL_MAP if KEIL_MAP.is_file() and (not GCC_MAP.is_file() or KEIL_MAP.stat().st_mtime >= GCC_MAP.stat().st_mtime) else GCC_MAP
 
 DEFAULT_CLI_CANDIDATES = [
     os.environ.get("STM32_PROGRAMMER_CLI", ""),
@@ -45,8 +47,19 @@ def find_cli() -> str:
 CLI_PATH = find_cli()
 
 PARAM_SPECS = [
-    ("fly_pitch_zero", "俯仰机械零点 (°)", -10.0, 10.0, 0.1, -2.1),
-    ("fly_roll_zero",  "横滚机械零点 (°)", -10.0, 10.0, 0.1, -2.2),
+    ("fly_pitch_zero", "俯仰机械零点 (°)", -10.0, 10.0, 0.1, 3.8),
+    ("fly_roll_zero",  "横滚机械零点 (°)", -10.0, 10.0, 0.1, -3.9),
+    ("flow_en",        "光流定点开关 (0/1)", 0.0, 1.0, 1.0, 1.0),
+    ("alt_en",         "激光定高开关 (0/1)", 0.0, 1.0, 1.0, 1.0),
+    ("flow_kp",        "光流速度环 Kp", 0.0, 20.0, 0.5, 11.0),
+    ("flow_ki",        "光流位置环 Ki", 0.0, 10.0, 0.2, 3.5),
+    ("flow_max_deg",   "光流最大倾角 (°)", 0.0, 8.0, 0.5, 6.5),
+    ("flow_min_cm",    "光流切入高度 (cm)", 4.0, 50.0, 1.0, 4.0),
+    ("alt_min_cm",     "定高切入高度 (cm)", 6.0, 50.0, 1.0, 10.0),
+    ("alt_kp",         "定高 P (PWM/m)", 0.0, 1000.0, 20.0, 280.0),
+    ("alt_ki",         "定高 I (PWM/ms)", 0.0, 500.0, 20.0, 120.0),
+    ("alt_kd",         "定高 D (PWM/mps)", 0.0, 500.0, 20.0, 160.0),
+    ("alt_max_pwm",    "定高最大油门修正", 0.0, 400.0, 20.0, 240.0),
     ("pitch_angle_balance_Kp", "俯仰外环 P", 0.1, 10.0, 0.05, 1.60),
     ("pitch_angle_balance_Ki", "俯仰外环 I", 0.0, 0.05, 0.001, 0.012),
     ("pitch_angle_balance_Kd", "俯仰外环 D", 0.0, 0.5, 0.005, 0.040),
@@ -72,22 +85,24 @@ HOLD_MAX = 60
 
 EXTRA_SYMS = [
     "Lock", "LX", "LY", "RX", "RY", "Yaw_Control", "Battery_Value",
-    "OLED_Choose_Page", "paired", "linkStats", "flightTelem", "mot", "ticks",
-    "holdEnable", "holdTarget", "holdCurrent", "holdEstop",
+    "OLED_Choose_Page", "paired", "linkStats", "flightTelem", "flightNavTelem", "mot", "ticks",
+    "holdEnable", "holdTarget", "holdCurrent", "holdEstop", "yawResetReq",
 ]
 
 
 def parse_map(map_path: Path) -> dict:
     syms = {}
     text = map_path.read_text(encoding="utf-8", errors="ignore")
-    pat = re.compile(r"^\s*(0x2000[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+\S+\s+\S+\s+\d+\s+\.(?:data|bss)\.(\S+)")
+    pat_gcc  = re.compile(r"^\s*(0x2000[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s+\S+\s+\S+\s+\d+\s+\.(?:data|bss)\.(\S+)")
+    pat_keil = re.compile(r"^\s*(\w+)\s+(0x2000[0-9a-fA-F]+)\s+Data\s+(\d+)\s+")
     for line in text.splitlines():
-        m = pat.match(line)
+        m = pat_gcc.match(line)
         if m:
-            addr = int(m.group(1), 16)
-            size = int(m.group(2), 16)
-            name = m.group(3)
-            syms[name] = (addr, size)
+            syms[m.group(3)] = (int(m.group(1), 16), int(m.group(2), 16))
+            continue
+        m = pat_keil.match(line)
+        if m:
+            syms[m.group(1)] = (int(m.group(2), 16), int(m.group(3)))
     return syms
 
 
@@ -184,6 +199,17 @@ def read_remote_snapshot() -> dict:
             },
             "pwm": [p0, p1, p2, p3],
         }
+        if "flightNavTelem" in SYMS:
+            dmm, vxc, vyc, pcc, rcc, aph, ftf = struct.unpack("<HhhhhbB", get_bytes("flightNavTelem", 12))
+            telem["nav"] = {
+                "dist_mm": dmm,
+                "vx_cmps": vxc,
+                "vy_cmps": vyc,
+                "pcorr_deg": round(pcc * 0.01, 2),
+                "rcorr_deg": round(rcc * 0.01, 2),
+                "alt_pwm": int(aph) * 2,
+                "ft_flags": ftf,
+            }
 
     hold = {"enable": 0, "target": 0, "current": 0, "max": HOLD_MAX}
     if "holdEnable" in SYMS and "holdTarget" in SYMS and "holdCurrent" in SYMS:
@@ -263,6 +289,31 @@ def set_bench_hold(body: dict) -> dict:
     return {"ok": True, "state": verify}
 
 
+def trigger_yaw_reset() -> dict:
+    global LAST_STATE
+    if "yawResetReq" not in SYMS:
+        return {"ok": False, "error": "当前遥控器固件缺少 yawResetReq 符号，请先烧录新版遥控器固件！"}
+    snap = read_remote_snapshot()
+    if not snap.get("ok"):
+        return {"ok": False, "error": f"无法连接遥控器: {snap.get('error')}"}
+    if snap.get("lock") != 1:
+        return {"ok": False, "error": "安全拦截：请先上锁（Lock=1）再重置偏航角！"}
+    with SWD_LOCK:
+        args = [
+            "-c", "port=SWD", "mode=HOTPLUG",
+            "-w32", hex(SYMS["yawResetReq"][0]), "0x00000001",
+        ]
+        proc = _run_cli(args, timeout=5.0)
+        if proc.returncode != 0:
+            err = (proc.stdout + "\n" + proc.stderr).strip().splitlines()
+            return {"ok": False, "error": err[-1] if err else "ST-Link 偏航重置写入失败"}
+    time.sleep(0.18)
+    verify = read_remote_snapshot()
+    if verify.get("ok"):
+        LAST_STATE = verify
+    return {"ok": True, "state": verify}
+
+
 def trigger_estop() -> dict:
     global LAST_STATE
     if "holdEstop" not in SYMS or "holdTarget" not in SYMS:
@@ -277,6 +328,31 @@ def trigger_estop() -> dict:
         if proc.returncode != 0:
             err = (proc.stdout + "\n" + proc.stderr).strip().splitlines()
             return {"ok": False, "error": err[-1] if err else "ST-Link 急停写入失败"}
+    verify = read_remote_snapshot()
+    if verify.get("ok"):
+        LAST_STATE = verify
+    return {"ok": True, "state": verify}
+
+
+def trigger_yaw_reset() -> dict:
+    global LAST_STATE
+    if "yawResetReq" not in SYMS:
+        return {"ok": False, "error": "当前遥控器固件缺少 yawResetReq 符号，请先烧录新版遥控器固件！"}
+    snap = read_remote_snapshot()
+    if not snap.get("ok"):
+        return {"ok": False, "error": f"无法连接遥控器: {snap.get('error')}"}
+    if snap.get("lock") != 1:
+        return {"ok": False, "error": "安全拦截：请先上锁（Lock=1）再重置偏航角！"}
+    with SWD_LOCK:
+        args = [
+            "-c", "port=SWD", "mode=HOTPLUG",
+            "-w32", hex(SYMS["yawResetReq"][0]), "0x00000001",
+        ]
+        proc = _run_cli(args, timeout=5.0)
+        if proc.returncode != 0:
+            err = (proc.stdout + "\n" + proc.stderr).strip().splitlines()
+            return {"ok": False, "error": err[-1] if err else "ST-Link 偏航重置写入失败"}
+    time.sleep(0.18)
     verify = read_remote_snapshot()
     if verify.get("ok"):
         LAST_STATE = verify

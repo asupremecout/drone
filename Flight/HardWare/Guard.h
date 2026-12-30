@@ -5,7 +5,7 @@ typedef struct {
     uint32_t rx,imu,power,idleSince;
     uint8_t linked,imuOK,powerOK,seq,ready,armed,parts,configured;
     uint16_t tag;
-    uint8_t config[40];
+    uint8_t config[CONFIG_BYTES];
 } Guard;
 static inline void inhibit(Guard *g){
     g->armed=g->ready=0;
@@ -30,16 +30,16 @@ static inline int acceptFrame(Guard *g,const uint8_t *p,uint32_t now,int level){
     uint16_t tag=get16(p+28);
     int idle=p[7]<=IDLE_MAX && centered(p[4],p[5],p[6]) && level;
     if(p[2]){
-        unsigned half=p[1]&1u;
+        unsigned part=(unsigned)(p[1]%3u);
         if(tag!=g->tag){
             g->ready=g->configured=g->parts=0;
             g->tag=tag;
         }
         if(!g->configured){
-            memcpy(g->config+20*half,p+8,20);
-            g->parts|=1u<<half;
-            if(g->parts==3){
-                g->configured=crc16(g->config,40)==tag && validConfig(g->config);
+            memcpy(g->config+20u*part,p+8,20u);
+            g->parts|=(uint8_t)(1u<<part);
+            if(g->parts==7u){
+                g->configured=crc16(g->config,CONFIG_BYTES)==tag && validConfig(g->config);
                 g->parts=0;
             }
         }

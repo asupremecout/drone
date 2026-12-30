@@ -1,14 +1,16 @@
 #include "Protocol.h"
-static uint8_t seq, failures, config[40], adcOK;
+static uint8_t seq, failures, config[CONFIG_BYTES], adcOK, yawResetSeq;
 static uint32_t sampleTime;
 #include "MotorPage.inc"
-static void stopRemote(void){Lock=1;holdTarget=0;holdCurrent=0;Key_LED=7;}
+static void stopRemote(void){Lock=1;holdTarget=0;holdCurrent=0;thrLockMode=0;autoLandMode=0;thrLockVal=0;landThr=0;Key_LED=7;}
 static uint8_t effThrottle(void){
+    if(autoLandMode && !Lock) return landThr;
     if(holdEnable){
         if(Lock) return 0u;
         uint32_t c=holdCurrent;
         return (uint8_t)(c>HOLD_MAX ? HOLD_MAX : c);
     }
+    if(thrLockMode && !Lock) return thrLockVal;
     if(LX<=0) return 0u;
     if(LX>=100) return 100u;
     return (uint8_t)LX;
@@ -42,6 +44,30 @@ static void prepareConfig(void){
         if(!(v>=0 && v<=10)){memset(config,0,sizeof config);return;}
         put16(config+4+6*i+2*j,(uint16_t)(v*1000+0.5f));
     }
+    if(!(flow_kp>=0 && flow_kp<=20.0f && flow_ki>=0 && flow_ki<=10.0f &&
+         flow_max_deg>=0 && flow_max_deg<=8.0f && flow_min_cm>=4.0f && flow_min_cm<=50.0f &&
+         alt_min_cm>=6.0f && alt_min_cm<=50.0f &&
+         alt_kp>=0 && alt_kp<=1000.0f && alt_ki>=0 && alt_ki<=500.0f &&
+         alt_kd>=0 && alt_kd<=500.0f && alt_max_pwm>=0 && alt_max_pwm<=400.0f)){
+        memset(config,0,sizeof config);return;
+    }
+    if(Lock && yawResetReq){
+        yawResetReq=0u;
+        Encoder_number=0;
+        Yaw_Control=100;
+        yawResetSeq=(uint8_t)((yawResetSeq+1u)&0x7Fu);
+    }
+    config[40]=(uint8_t)(flow_en>=0.5f?1u:0u);
+    config[41]=(uint8_t)((alt_en>=0.5f?1u:0u)|((yawResetSeq&0x7Fu)<<1));
+    put16(config+42,(uint16_t)(alt_min_cm+0.5f));
+    put16(config+44,(uint16_t)(flow_kp*100.0f+0.5f));
+    put16(config+46,(uint16_t)(flow_ki*100.0f+0.5f));
+    put16(config+48,(uint16_t)(flow_max_deg*100.0f+0.5f));
+    put16(config+50,(uint16_t)(flow_min_cm+0.5f));
+    put16(config+52,(uint16_t)(alt_kp+0.5f));
+    put16(config+54,(uint16_t)(alt_ki+0.5f));
+    put16(config+56,(uint16_t)(alt_kd+0.5f));
+    put16(config+58,(uint16_t)(alt_max_pwm+0.5f));
 }
 void Data_Send(void){
     uint8_t p[FRAME_BYTES]={0};
@@ -53,8 +79,8 @@ void Data_Send(void){
     p[7]=adcOK?thr:100;
     if(inMot()){motSend(p);return;}
     mot.changed=0;
-    if(Lock) memcpy(p+8,config+20*(p[1]&1),20);
-    put16(p+28,crc16(config,40));
+    if(Lock) memcpy(p+8,config+20u*(p[1]%3u),20u);
+    put16(p+28,crc16(config,CONFIG_BYTES));
     put16(p+30,crc16(p,30));
 #if LINK_USART
     if(!LinkSubmit(p)){failures=3;stopRemote();}

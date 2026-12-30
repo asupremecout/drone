@@ -3059,9 +3059,10 @@ u8 MPU6050_DMP_Get_Data(float *pitch,float *roll,float *yaw,float *_gx,float *_g
      *   coreless motor spin-down without +4 deg or -5 deg landing kicks.
      * - Stage 1 (first 1.4s at REAL hover throttle Oil >= 40%): fast lock (Kp=2.60, Ki=1.40)
      *   onto the chip's +14 dps hover vibration gyro bias (never triggered early on ground).
-     * - Stage 2 (steady flight & all subsequent hops): overdamped flight-grade gains
-     *   (Kp=1.20, Ki=0.25, zeta=1.20) — 5.6x less integral lag than 1.40 so zero 2.5s
-     *   air-drag pendulum, while still tracking battery-sag RPM drift cleanly. */
+     * - Stage 2 (steady flight & all subsequent hops): low-accel-authority flight gains
+     *   (Kp=0.45, Ki=0.045, zeta=1.06, tau=2.2s) — prevents horizontal flight acceleration
+     *   and air drag from pulling Pitch/Roll off true gravity by 3-4 deg during braking,
+     *   while still tracking slow battery-sag RPM bias drift cleanly. */
     float w_tgt = 0.0f;
     if (Oil_Set >= 1476u)      w_tgt = 1.0f;
     else if (Oil_Set > 1332u)  w_tgt = (float)(Oil_Set - 1332u) / 144.0f;
@@ -3089,8 +3090,8 @@ u8 MPU6050_DMP_Get_Data(float *pitch,float *roll,float *yaw,float *_gx,float *_g
         if (Oil_Set >= 1440u) {
             uint8_t locked = (mi_fly_lock_cnt >= 350u);
             if (!locked) mi_fly_lock_cnt++;
-            Kp = locked ? 1.20f : 2.60f;
-            float Ki = locked ? 0.25f : 1.40f;
+            Kp = locked ? 0.45f : 2.60f;
+            float Ki = locked ? 0.045f : 1.40f;
             mi_fly_x += Ki * ex * dt;
             mi_fly_y += Ki * ey * dt;
             if (mi_fly_x > 0.50f) mi_fly_x = 0.50f; else if (mi_fly_x < -0.50f) mi_fly_x = -0.50f;
@@ -3146,4 +3147,22 @@ u8 MPU6050_DMP_Get_Data(float *pitch,float *roll,float *yaw,float *_gx,float *_g
     *yaw   = atan2f(2.0f * (mq1 * mq2 + mq0 * mq3),
                     mq0 * mq0 + mq1 * mq1 - mq2 * mq2 - mq3 * mq3) * 57.2957795f;
     return 0;
+}
+
+/* Zero quaternion Yaw to exact 0.0 deg while preserving Pitch and Roll identically */
+void MPU6050_Reset_Yaw(void)
+{
+    float sinp = -2.0f * mq1 * mq3 + 2.0f * mq0 * mq2;
+    if (sinp > 1.0f) sinp = 1.0f;
+    else if (sinp < -1.0f) sinp = -1.0f;
+    float p = asinf(sinp);
+    float r = atan2f(2.0f * mq2 * mq3 + 2.0f * mq0 * mq1,
+                     1.0f - 2.0f * mq1 * mq1 - 2.0f * mq2 * mq2);
+    float cr = cosf(r * 0.5f), sr = sinf(r * 0.5f);
+    float cp = cosf(p * 0.5f), sp = sinf(p * 0.5f);
+    mq0 = cp * cr;
+    mq1 = cp * sr;
+    mq2 = sp * cr;
+    mq3 = -sp * sr;
+    mi_z = 0.0f;
 }

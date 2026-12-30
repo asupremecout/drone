@@ -8,6 +8,7 @@
 #include "PowerDetection.h"
 #include "Motor.h"
 #include "LED.h"
+#include "FlowTof.h"
 
 //角度转弧度，参与PID计算
 #define DEG_TO_RAD 0.0174532925f
@@ -27,14 +28,15 @@
 /*---PID调控数据处理---*/
 
 #define PID_Oil_Min 360
-#define PID_I_Oil_Min 1260   // 35%油门以上(临近离地)才累加外环积分，防止地面滞留积分饱和甩偏
+#define PID_I_Oil_Min 1260   // 35%油门以上允许光流/航向激活
+#define PID_ATT_I_OIL_MIN 1404 // 39%油门以上(临近离地)才累加俯仰/横滚外环积分，防止地面提前攒满卡死光流刹车
 #define PWM_MAX 2880
 #define PWM_MIN 360
 
 #define ANGLE_ERR_THRESHOLD 10.0f   // 外环积分分离阈值：避免3°以上静差直接锁死积分
 #define TARGET_GYRO_MAX 300.0f       // 最大目标角速度（°/s），空心杯推荐±50
 #define TARGET_GYRO_MIN -300.0f
-#define I_ANGLE_IMAX 2500.0f          // 外环积分上限（配合Ki=0.006~0.008可提供足够静差配平力矩）
+#define I_ANGLE_IMAX 900.0f           // 外环积分上限（收紧防饱和退不下来压死光流反向刹车）
 
 #define GYRO_ERR_THRESHOLD  3.0f   // 内环积分分离阈值（角速度误差<5°/s才累加）
 #define TARGET_PWM_MAX 1000           // 最大目标PWM
@@ -56,7 +58,7 @@ float Pitch_Angle_Balance(float Angle,float Gyro) //设置的角度与角速度
 	float PID_Angle_Out;
 	PID_Pitch_Angle_err=(fly_pitch_zero+getpitch_SET)-Angle;//期望值(0点＋遥控值)-实际值
 	
-	if(Oil_Set > PID_I_Oil_Min  && fabsf(pitch_angle_balance_Ki) > (1e-6f))
+	if(Oil_Set > PID_ATT_I_OIL_MIN  && fabsf(pitch_angle_balance_Ki) > (1e-6f))
   {
 		// 积分分离：只有误差绝对值小于阈值，才累加积分（避免大误差饱和）
 		if(fabsf(PID_Pitch_Angle_err) < ANGLE_ERR_THRESHOLD)
@@ -154,7 +156,7 @@ float Roll_Angle_Balance(float Angle,float Gyro) //设置的角度与角速度
 	float PID_Angle_Out;
 	PID_Roll_Angle_err=(fly_roll_zero+getroll_SET)-Angle;//期望值(0点＋遥控值)-实际值
 	
-	if(Oil_Set > PID_I_Oil_Min && fabsf(roll_angle_balance_Ki) > (1e-6f))
+	if(Oil_Set > PID_ATT_I_OIL_MIN && fabsf(roll_angle_balance_Ki) > (1e-6f))
   {
 		// 积分分离：只有误差绝对值小于阈值，才累加积分（避免大误差饱和）
 		if(fabsf(PID_Roll_Angle_err) < ANGLE_ERR_THRESHOLD)

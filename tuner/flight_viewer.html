@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafetyV2 飞行黑匣子数据可视化分析台</title>
+<style>
+  :root {
+    --bg: #0b1017;
+    --panel: #131b26;
+    --panel2: #1a2433;
+    --panel3: #202d40;
+    --border: #263448;
+    --text: #e6edf7;
+    --muted: #8a9bb5;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    --pitch: #38bdf8;
+    --roll: #fb923c;
+    --yaw: #a78bfa;
+    --m1: #38bdf8;
+    --m2: #34d399;
+    --m3: #fbbf24;
+    --m4: #f472b6;
+    --lx: #e2e8f0;
+    --batt: #4ade80;
+    --cmp: #facc15;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top Bar */
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    background: #0f1621;
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .brand {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 6px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .toolbar-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 8px;
+  }
+  .btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn:hover { background: var(--panel3); border-color: #3b5270; }
+  .btn.primary { background: #0ea5e922; border-color: #38bdf877; color: #7dd3fc; }
+  .btn.primary:hover { background: #0ea5e938; }
+  .btn.ok { background: #22c55e22; border-color: #22c55e66; color: #86efac; }
+  .btn.small { padding: 3px 8px; font-size: 11px; }
+  select, input[type="text"] {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+    outline: none;
+  }
+  select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+  label.chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+  label.chk input { accent-color: var(--accent); cursor: pointer; }
+  .spacer { flex: 1; }
+
+  /* Layout */
+  .layout {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 295px;
+    flex: 0 0 295px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .dropzone {
+    margin: 10px 10px 8px;
+    padding: 10px;
+    border: 1.5px dashed #3b5270;
+    border-radius: 8px;
+    background: #0e1520;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--accent);
+    background: #0ea5e918;
+  }
+  .dropzone strong { color: var(--accent); display: block; font-size: 12px; }
+  .dropzone span { color: var(--muted); font-size: 11px; }
+
+  .sidebar-controls {
+    padding: 0 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .stage-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .chip {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .chip:hover { color: var(--text); }
+  .chip.active { background: #38bdf822; border-color: var(--accent); color: #7dd3fc; }
+
+  .flight-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 6px 8px 14px;
+  }
+  .flight-list::-webkit-scrollbar, .main::-webkit-scrollbar { width: 7px; }
+  .flight-list::-webkit-scrollbar-thumb, .main::-webkit-scrollbar-thumb {
+    background: #2a3a50; border-radius: 4px;
+  }
+  .flight-item {
+    padding: 8px 9px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    background: var(--panel2);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .flight-item:hover { background: var(--panel3); border-color: #364964; }
+  .flight-item.active {
+    background: #0ea5e91f;
+    border-color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .fi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  .fi-name { font-weight: 700; font-size: 12.5px; color: var(--text); }
+  .fi-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tag-dmp { background: #64748b33; color: #cbd5e1; }
+  .tag-vib { background: #ef444428; color: #fca5a5; }
+  .tag-mah { background: #f59e0b28; color: #fcd34d; }
+  .tag-fin { background: #22c55e28; color: #86efac; }
+  .tag-ben { background: #a78bfa28; color: #d8b4fe; }
+  .tag-usr { background: #38bdf828; color: #7dd3fc; }
+  .fi-title { font-size: 11.5px; color: #cbd5e1; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fi-meta { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+
+  /* Main Content */
+  .main {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 12px 16px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(145px, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 1320px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .kpi-label { font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+  .kpi-val { font-size: 16px; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* Live Inspector Bar */
+  .inspector {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .ins-quad {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 12px;
+    border-right: 1px solid var(--border);
+  }
+  .ins-vals {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+  }
+  .ins-kv { display: inline-flex; align-items: baseline; gap: 4px; }
+  .ins-kv .k { color: var(--muted); font-size: 11px; }
+  .ins-kv .v { font-weight: 700; }
+
+  /* Chart Cards */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .card-title {
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+  }
+  .leg-item.off { opacity: 0.4; }
+  .swatch { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    cursor: crosshair;
+    user-select: none;
+  }
+  canvas.chart { display: block; width: 100%; border-radius: 6px; background: #0c121b; }
+  .chart-hint { font-size: 11px; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+
+  /* Notes Card */
+  .notes-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .notes-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .notes-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+  }
+  .notes-meta-bar span strong { color: var(--text); }
+  textarea.note-editor {
+    width: 100%;
+    min-height: 115px;
+    resize: vertical;
+    background: #0c121b;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .save-badge { font-size: 11px; color: var(--ok); }
+
+  /* Format Help Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: #000000aa;
+    display: none; align-items: center; justify-content: center; z-index: 100;
+    padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 16px 20px;
+  }
+  .modal h3 { color: var(--accent); margin-bottom: 10px; }
+  .modal table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
+  .modal th, .modal td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; }
+  .modal th { background: var(--panel2); color: #cbd5e1; }
+  .modal code { background: var(--panel2); padding: 1px 5px; border-radius: 4px; color: #7dd3fc; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span>SafetyV2 黑匣子可视化分析台</span>
+    <span class="brand-sub" id="totalCountBadge">加载中...</span>
+  </div>
+
+  <div class="toolbar-group">
+    <span style="font-size:11.5px;color:var(--muted)">对比叠加:</span>
+    <select id="compareSelect" title="在主姿态图上叠加另一轮曲线进行对比（按离地时刻对齐）">
+      <option value="">不叠加对比</option>
+    </select>
+    <select id="compareAxis" title="对比轴向">
+      <option value="roll">对比 Roll 翻滚</option>
+      <option value="pitch">对比 Pitch 俯仰</option>
+      <option value="yaw">对比 Yaw 偏航</option>
+    </select>
+  </div>
+
+  <div class="toolbar-group">
+    <label class="chk" title="去除 SWD 高频轮询中的重复 seq 帧，只保留飞控真实新帧"><input type="checkbox" id="chkDedup" checked> 按 seq 去重</label>
+    <label class="chk" title="在姿态图上画出初始地面平放的 Pitch/Roll 水平基准虚线"><input type="checkbox" id="chkBaseline" checked> 地面基准线</label>
+    <label class="chk" title="给 Yaw 使用右侧独立刻度轴，防止大偏航角压扁 Pitch/Roll 细节"><input type="checkbox" id="chkYawRight" checked> Yaw 独立右轴</label>
+  </div>
+
+  <button class="btn small" id="btnResetZoom">重置缩放</button>
+  <button class="btn small" id="btnFormatHelp">数据格式说明</button>
+  <div class="spacer"></div>
+  <button class="btn small primary" id="btnImportTop">+ 导入 CSV</button>
+  <input type="file" id="fileInput" accept=".csv,text/csv" multiple style="display:none">
+  <input type="file" id="noteImportInput" accept=".json,application/json" style="display:none">
+</div>
+
+<div class="layout">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">
+    <div class="dropzone" id="dropzone">
+      <strong>拖入或多个选择 .csv 黑匣子文件</strong>
+      <span>支持标准 26/27 列 SafetyV2 遥测 CSV</span>
+    </div>
+    <div class="sidebar-controls">
+      <input type="text" id="searchInput" placeholder="搜索轮次、关键词或备注内容...">
+      <div class="stage-chips" id="stageChips"></div>
+    </div>
+    <div class="flight-list" id="flightList"></div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main" id="mainScroll">
+    <!-- KPI Strip -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Live Frame Inspector + Mini Attitude Indicator -->
+    <section class="inspector">
+      <div class="ins-quad">
+        <svg id="horizonSvg" width="58" height="58" viewBox="-30 -30 60 60" title="当前悬停帧姿态指示器">
+          <defs><clipPath id="hClip"><circle cx="0" cy="0" r="26"/></clipPath></defs>
+          <circle cx="0" cy="0" r="27" fill="#0b121c" stroke="#334761" stroke-width="1.5"/>
+          <g clip-path="url(#hClip)" id="horizonGroup">
+            <rect x="-40" y="-40" width="80" height="40" fill="#1d4ed844"/>
+            <rect x="-40" y="0" width="80" height="40" fill="#92400e44"/>
+            <line x1="-40" y1="0" x2="40" y2="0" stroke="#38bdf8" stroke-width="1.2"/>
+          </g>
+          <line x1="-10" y1="0" x2="-3" y2="0" stroke="#facc15" stroke-width="2"/>
+          <line x1="3" y1="0" x2="10" y2="0" stroke="#facc15" stroke-width="2"/>
+          <circle cx="0" cy="0" r="1.8" fill="#facc15"/>
+        </svg>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5">
+          <div style="color:var(--text);font-weight:700" id="insFlightName">--</div>
+          <div id="insTime">移动鼠标查看任意时刻</div>
+        </div>
+      </div>
+      <div class="ins-vals" id="insVals"></div>
+    </section>
+
+    <!-- Chart 1: Attitude (Pitch / Roll / Yaw) -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">
+          <span>三轴姿态角（俯仰 Pitch · 翻滚 Roll · 偏航 Yaw）</span>
+          <span class="brand-sub" id="zoomInfo">全时段</span>
+        </div>
+        <div class="legend" id="attLegend"></div>
+      </div>
+      <div class="canvas-wrap"><canvas class="chart" id="chartAtt" height="295"></canvas></div>
+      <div class="chart-hint">
+        <span>提示：滚轮缩放时间轴 · 按住拖动平移 · 淡蓝底色区域为悬停油门段（LX ≥ 40%）</span>
+        <span id="attBaselineText"></span>
+      </div>
+    </section>
+
+    <!-- Chart 2: Throttle, Motors & Sticks -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">油门（LX）、四路电机 PWM（M1~M4）与右摇杆（RX / RY）</div>
+        <div class="legend" id="motLegend"></div>
+      </div>
+      <div class="canvas-wrap"><canvas class="chart" id="chartMot" height="190"></canvas></div>
+    </section>
+
+    <!-- Chart 3: Battery & Flight State -->
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">电池带载电压（V）与无线链路/停机状态</div>
+        <div class="legend" id="pwrLegend"></div>
+      </div>
+      <div class="canvas-wrap"><canvas class="chart" id="chartPwr" height="145"></canvas></div>
+    </section>
+
+    <!-- Bottom Section: Notes & Engineering Remarks -->
+    <section class="notes-card">
+      <div class="notes-head">
+        <div class="card-title">
+          <span>本轮数据备注与实飞复盘</span>
+          <span class="fi-tag tag-fin" id="noteStageBadge">--</span>
+          <span class="save-badge" id="saveStatus">已自动保存</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn small" id="btnResetNote">恢复默认备注</button>
+          <button class="btn small" id="btnCopyMd">复制本轮 Markdown</button>
+          <button class="btn small" id="btnExportNotes">导出全部备注 JSON</button>
+          <button class="btn small" id="btnImportNotes">导入备注 JSON</button>
+        </div>
+      </div>
+      <div class="notes-meta-bar" id="noteAutoSummary"></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:12px;color:var(--muted);white-space:nowrap">本轮标题：</span>
+        <input type="text" id="noteTitleInput" style="flex:1" placeholder="输入简短标题（如：冷开机 7s 悬停双轴 <0.08°）">
+      </div>
+      <textarea class="note-editor" id="noteEditor" placeholder="在这里记录本轮的固件版本、PID/零点参数、肉眼飞行轨迹、落点偏移厘米数以及排查结论（输入后自动保存在本地浏览器）..."></textarea>
+    </section>
+  </main>
+</div>
+
+<!-- Format Help Modal -->
+<div class="modal-bg" id="formatModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3>黑匣子数据文件格式说明（UTF-8 CSV）</h3>
+      <button class="btn small" id="btnCloseModal">关闭</button>
+    </div>
+    <p style="color:var(--muted);margin-bottom:8px">
+      全部实飞黑匣子数据均以标准 <code>.csv</code>（逗号分隔值文本文件，UTF-8 编码）保存在项目目录 <code>SafetyV2/flight_logs/</code> 下，可用 Excel、Python pandas 或本网页直接导入查看。每帧约 <code>80~100 ms</code> 经 ST-Link SWD 从遥控器 RAM 无感采样，共 27 列（第 1 轮为早期 26 列，少 <code>hold_cur</code>）：
+    </p>
+    <table>
+      <thead><tr><th>列名</th><th>含义与单位</th><th>典型范围 / 说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>t</code>, <code>ticks</code></td><td>相对起飞时间 (s)、遥控器毫秒节拍 (ms)</td><td><code>t = 0.000s</code> 起</td></tr>
+        <tr><td><code>pitch</code>, <code>roll</code>, <code>yaw</code></td><td>飞控实测俯仰 / 翻滚 / 偏航角 (°)</td><td>Pitch 负=低头向前；Roll 正=左倾向左；Yaw 正=逆时针</td></tr>
+        <tr><td><code>m1</code>, <code>m2</code>, <code>m3</code>, <code>m4</code></td><td>四路电机实际 PWM 占空比 (%)</td><td>M1左前(CCW)、M2右前(CW)、M3左后(CW)、M4右后(CCW)</td></tr>
+        <tr><td><code>lx</code>, <code>rx</code>, <code>ry</code>, <code>syaw</code></td><td>油门、右摇杆俯仰/横滚、编码器偏航 E</td><td><code>lx</code>: 0~100；<code>rx/ry</code>: 中位 50（死区 46~54）；<code>syaw</code>: -90°~+90°</td></tr>
+        <tr><td><code>batt_mv</code></td><td>飞控端电池实时带载电压 (mV)</td><td>满电空载 ~4040mV，解锁低压保护门槛 3200mV/500ms</td></tr>
+        <tr><td><code>state</code>, <code>armed</code>, <code>lock</code></td><td>飞控状态码 (S0~S6)、解锁标志、遥控锁定</td><td><code>S5</code>=就绪待解锁，<code>S6</code>=已解锁飞行中</td></tr>
+        <tr><td><code>tx</code>, <code>valid</code>, <code>err</code>, <code>bad</code>, <code>retries</code>, <code>seq</code></td><td>100Hz 无线发包、有效回包、错包、CRC、重传、帧号</td><td>按 <code>seq</code> 去重即可还原飞控真实遥测序列</td></tr>
+        <tr><td><code>dr</code>, <code>rr</code></td><td>停机原因码 (<code>disarm_reason</code>)、远端原因</td><td><code>0</code>正常, <code>1</code>手动锁, <code>2</code>断链, <code>3</code>IMU, <code>4</code>低压, <code>5</code>看门狗</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Optional preloaded offline bundle (all 39 recorded CSVs + notes) -->
+<script src="flight_logs_bundle.js" onerror="window.PRELOADED_FLIGHTS = window.PRELOADED_FLIGHTS || [];"></script>
+
+<script>
+(() => {
+  const DISARM_NAMES = {
+    0: '0 正常', 1: '1 手动上锁', 2: '2 无线断链', 3: '3 IMU异常',
+    4: '4 低压保护', 5: '5 CPU超时', 6: '6 参数异常', 7: '7 遥控掉线'
+  };
+  const STAGE_CLASS = {
+    '早中期 DMP': 'tag-dmp',
+    '新芯片振动': 'tag-vib',
+    'Mahony 重构': 'tag-mah',
+    '两段式定型': 'tag-fin',
+    '台架实验': 'tag-ben',
+    '自定义导入': 'tag-usr'
+  };
+  const STORAGE_KEY = 'safetyv2_flight_notes_v1';
+
+  // State
+  const flights = new Map(); // name -> flight object
+  let savedNotes = {};
+  try { savedNotes = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+
+  let activeName = null;
+  let compareName = '';
+  let compareAxis = 'roll';
+  let stageFilter = '全部';
+  let searchQuery = '';
+  let dedupSeq = true;
+  let showBaseline = true;
+  let yawRightAxis = true;
+  let viewRange = null; // [tMin, tMax] or null for full
+  let hoverT = null;
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartRange = null;
+
+  const seriesVis = {
+    pitch: true, roll: true, yaw: true,
+    lx: true, m1: true, m2: true, m3: true, m4: true, rx: false, ry: false,
+    batt: true, err: false
+  };
+
+  // CSV Parser
+  function parseCSV(text) {
+    const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim().length > 0);
+    if (lines.length < 2) return [];
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    const rows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const parts = lines[i].split(',');
+      if (parts.length < 8) continue;
+      const obj = {};
+      for (let j = 0; j < headers.length; j++) {
+        const v = Number(parts[j]);
+        obj[headers[j]] = Number.isFinite(v) ? v : 0;
+      }
+      if (!('hold_cur' in obj)) obj.hold_cur = 0;
+      rows.push(obj);
+    }
+    return rows;
+  }
+
+  function dedupRows(rows) {
+    const seen = new Set();
+    const out = [];
+    for (const r of rows) {
+      const k = r.seq ? r.seq : r.t;
+      if (!seen.has(k)) { seen.add(k); out.push(r); }
+    }
+    return out;
+  }
+
+  function computeStats(rawRows) {
+    const uniq = dedupRows(rawRows);
+    const rows = uniq.length ? uniq : rawRows;
+    if (!rows.length) return null;
+
+    // Ground baseline: first idle frames (m1..m4 == 0) or first 5 frames
+    let gnd = rows.filter(r => (r.m1 + r.m2 + r.m3 + r.m4 === 0) && r.t < 5.0);
+    if (!gnd.length) gnd = rows.slice(0, Math.min(5, rows.length));
+    const avg = arr => arr.reduce((a, b) => a + b, 0) / (arr.length || 1);
+    const p0 = avg(gnd.map(r => r.pitch));
+    const r0 = avg(gnd.map(r => r.roll));
+    const y0 = avg(gnd.map(r => r.yaw));
+
+    // Hover segment: lx >= 40 or max motor >= 38
+    const fly = rows.filter(r => r.lx >= 40 || Math.max(r.m1, r.m2, r.m3, r.m4) >= 38);
+    const seg = fly.length >= 2 ? fly : rows;
+    const tFly0 = fly.length ? fly[0].t : rows[0].t;
+    const tFly1 = fly.length ? fly[fly.length - 1].t : rows[rows.length - 1].t;
+    const flyDur = fly.length >= 2 ? (tFly1 - tFly0) : 0;
+
+    const ps = seg.map(r => r.pitch), rs = seg.map(r => r.roll), ys = seg.map(r => r.yaw);
+    const pAvg = avg(ps), rAvg = avg(rs);
+    const pMin = Math.min(...ps), pMax = Math.max(...ps);
+    const rMin = Math.min(...rs), rMax = Math.max(...rs);
+    const yMin = Math.min(...ys), yMax = Math.max(...ys);
+
+    const spin = rows.filter(r => (r.m1 + r.m2 + r.m3 + r.m4) > 0);
+    const mSeg = spin.length ? spin : rows;
+    const m1 = avg(mSeg.map(r => r.m1)), m2 = avg(mSeg.map(r => r.m2));
+    const m3 = avg(mSeg.map(r => r.m3)), m4 = avg(mSeg.map(r => r.m4));
+    const lr = (m1 + m3) / 2 - (m2 + m4) / 2;
+    const fb = (m1 + m2) / 2 - (m3 + m4) / 2;
+    const d12 = (m1 + m4) / 2 - (m2 + m3) / 2;
+
+    const lxs = fly.map(r => r.lx).sort((a, b) => a - b);
+    const lxMed = lxs.length ? lxs[Math.floor(lxs.length / 2)] : Math.max(...rows.map(r => r.lx));
+    const hasStick = seg.some(r => Math.abs(r.rx - 50) > 6 || Math.abs(r.ry - 50) > 6);
+
+    const vIdle = rows[0].batt_mv || 0;
+    const validV = rows.map(r => r.batt_mv).filter(v => v > 1500);
+    const vMin = validV.length ? Math.min(...validV) : 0;
+    const vSag = vIdle && vMin ? (vIdle - vMin) : 0;
+
+    const dTx = rows[rows.length - 1].tx - rows[0].tx;
+    const dErr = rows[rows.length - 1].err - rows[0].err;
+    const drs = [...new Set(rows.map(r => r.dr).filter(x => x !== 0))];
+
+    return {
+      totalRows: rawRows.length,
+      uniqRows: uniq.length,
+      dur: rows[rows.length - 1].t - rows[0].t,
+      flyDur, tFly0, tFly1,
+      p0, r0, y0, pAvg, rAvg, pMin, pMax, rMin, rMax, yMin, yMax,
+      m1, m2, m3, m4, lr, fb, d12, lxMed, hasStick,
+      vIdle, vMin, vSag, dTx, dErr, drs
+    };
+  }
+
+  function addFlight({ name, csv, stage = '自定义导入', title = '', defaultNote = '' }) {
+    const raw = parseCSV(csv);
+    if (!raw.length) return false;
+    const uniq = dedupRows(raw);
+    const stats = computeStats(raw);
+    const colCount = csv.split(/\r?\n/)[0].split(',').length;
+    flights.set(name, {
+      name, stage,
+      defaultTitle: title || name.replace(/\.csv$/i, ''),
+      defaultNote: defaultNote || '',
+      colCount, raw, uniq, stats
+    });
+    return true;
+  }
+
+  function getNote(name) {
+    const f = flights.get(name);
+    if (!f) return { title: '', note: '', edited: false };
+    const s = savedNotes[name];
+    if (s) return { title: s.title ?? f.defaultTitle, note: s.note ?? f.defaultNote, edited: true };
+    return { title: f.defaultTitle, note: f.defaultNote, edited: false };
+  }
+
+  function saveNote(name, title, note) {
+    savedNotes[name] = { title, note, updatedAt: new Date().toISOString() };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedNotes)); } catch (e) {}
+    document.getElementById('saveStatus').textContent = '已保存 ' + new Date().toLocaleTimeString();
+    renderFlightList();
+  }
+
+  function sortFlightNames(names) {
+    return names.sort((a, b) => {
+      const ma = a.match(/^flight_log_(\d+)\.csv$/i);
+      const mb = b.match(/^flight_log_(\d+)\.csv$/i);
+      if (ma && mb) return Number(ma[1]) - Number(mb[1]);
+      if (ma) return -1;
+      if (mb) return 1;
+      return a.localeCompare(b, 'zh-CN');
+    });
+  }
+
+  // DOM helpers
+  function renderStageChips() {
+    const stages = ['全部', ...new Set([...flights.values()].map(f => f.stage))];
+    const wrap = document.getElementById('stageChips');
+    wrap.innerHTML = '';
+    for (const st of stages) {
+      const el = document.createElement('span');
+      el.className = 'chip' + (st === stageFilter ? ' active' : '');
+      const cnt = st === '全部' ? flights.size : [...flights.values()].filter(f => f.stage === st).length;
+      el.textContent = `${st} (${cnt})`;
+      el.onclick = () => { stageFilter = st; renderStageChips(); renderFlightList(); };
+      wrap.appendChild(el);
+    }
+  }
+
+  function renderFlightList() {
+    const list = document.getElementById('flightList');
+    const q = searchQuery.trim().toLowerCase();
+    const names = sortFlightNames([...flights.keys()]);
+    list.innerHTML = '';
+    for (const name of names) {
+      const f = flights.get(name);
+      if (stageFilter !== '全部' && f.stage !== stageFilter) continue;
+      const nInfo = getNote(name);
+      if (q && !(`${name} ${f.stage} ${nInfo.title} ${nInfo.note}`.toLowerCase().includes(q))) continue;
+
+      const div = document.createElement('div');
+      div.className = 'flight-item' + (name === activeName ? ' active' : '');
+      const cls = STAGE_CLASS[f.stage] || 'tag-usr';
+      const s = f.stats;
+      const flyTxt = s.flyDur > 0.1 ? `悬停 ${s.flyDur.toFixed(1)}s` : `总长 ${s.dur.toFixed(1)}s`;
+      const handTxt = s.hasStick ? '含打杆' : '纯脱手';
+      div.innerHTML = `
+        <div class="fi-top">
+          <span class="fi-name">${name.replace(/\.csv$/i, '')}${nInfo.edited ? ' ✎' : ''}</span>
+          <span class="fi-tag ${cls}">${f.stage}</span>
+        </div>
+        <div class="fi-title" title="${escapeHtml(nInfo.title)}">${escapeHtml(nInfo.title)}</div>
+        <div class="fi-meta">
+          <span>${flyTxt} · ${handTxt}</span>
+          <span>R [${s.rMin >= 0 ? '+' : ''}${s.rMin.toFixed(1)}..${s.rMax >= 0 ? '+' : ''}${s.rMax.toFixed(1)}°]</span>
+        </div>`;
+      div.onclick = () => selectFlight(name);
+      list.appendChild(div);
+    }
+
+    // Update compare select & count badge
+    document.getElementById('totalCountBadge').textContent = `已加载 ${flights.size} 轮 CSV`;
+    const cmpSel = document.getElementById('compareSelect');
+    const prev = cmpSel.value;
+    cmpSel.innerHTML = '<option value="">不叠加对比</option>';
+    for (const name of names) {
+      const f = flights.get(name);
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = `${name.replace(/\.csv$/i, '')} — ${getNote(name).title}`;
+      cmpSel.appendChild(opt);
+    }
+    cmpSel.value = flights.has(prev) ? prev : '';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function selectFlight(name) {
+    if (!flights.has(name)) return;
+    activeName = name;
+    viewRange = null;
+    hoverT = null;
+    renderFlightList();
+    renderKPIs();
+    renderNotes();
+    renderAllCharts();
+    updateInspector(null);
+  }
+
+  function getActiveRows(f) {
+    return dedupSeq ? f.uniq : f.raw;
+  }
+
+  function renderKPIs() {
+    const f = flights.get(activeName);
+    if (!f) return;
+    const s = f.stats;
+    const dp = s.pAvg - s.p0;
+    const dr = s.rAvg - s.r0;
+    const drTxt = s.drs.length ? s.drs.map(d => DISARM_NAMES[d] || d).join(', ') : '0 正常';
+    const grid = document.getElementById('kpiGrid');
+    grid.innerHTML = `
+      <div class="kpi">
+        <div class="kpi-label"><span>俯仰 Pitch（悬停均值）</span><span style="color:var(--pitch)">基准 ${s.p0.toFixed(2)}°</span></div>
+        <div class="kpi-val" style="color:var(--pitch)">${s.pAvg >= 0 ? '+' : ''}${s.pAvg.toFixed(2)}°</div>
+        <div class="kpi-sub">偏差 ${dp >= 0 ? '+' : ''}${dp.toFixed(2)}° · [${s.pMin.toFixed(1)}° .. ${s.pMax.toFixed(1)}°]</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span>翻滚 Roll（悬停均值）</span><span style="color:var(--roll)">基准 ${s.r0.toFixed(2)}°</span></div>
+        <div class="kpi-val" style="color:var(--roll)">${s.rAvg >= 0 ? '+' : ''}${s.rAvg.toFixed(2)}°</div>
+        <div class="kpi-sub">偏差 ${dr >= 0 ? '+' : ''}${dr.toFixed(2)}° · [${s.rMin.toFixed(1)}° .. ${s.rMax.toFixed(1)}°]</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span>偏航 Yaw（悬停跨度）</span><span style="color:var(--yaw)">初始 ${s.y0.toFixed(1)}°</span></div>
+        <div class="kpi-val" style="color:var(--yaw)">${(s.yMax - s.yMin).toFixed(1)}°</div>
+        <div class="kpi-sub">范围 [${s.yMin.toFixed(1)}° .. ${s.yMax.toFixed(1)}°]</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span>悬停与油门</span><span>${s.hasStick ? '含打杆修正' : '100% 纯脱手'}</span></div>
+        <div class="kpi-val">${s.flyDur.toFixed(1)} s <span style="font-size:12px;color:var(--muted)">/ ${s.dur.toFixed(1)}s</span></div>
+        <div class="kpi-sub">悬停中位油门 ${s.lxMed}% · ${s.uniqRows} 有效帧</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span>四电机均值 (%)</span><span>D1-D2 ${s.d12 >= 0 ? '+' : ''}${s.d12.toFixed(1)}%</span></div>
+        <div class="kpi-val" style="font-size:14px">${s.m1.toFixed(1)} / ${s.m2.toFixed(1)} / ${s.m3.toFixed(1)} / ${s.m4.toFixed(1)}</div>
+        <div class="kpi-sub">L-R ${s.lr >= 0 ? '+' : ''}${s.lr.toFixed(1)}% · F-B ${s.fb >= 0 ? '+' : ''}${s.fb.toFixed(1)}%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label"><span>电池与无线链路</span><span style="color:${s.dErr === 0 ? 'var(--ok)' : 'var(--warn)'}">错包 ${s.dErr}</span></div>
+        <div class="kpi-val" style="color:${s.vMin < 3280 ? 'var(--warn)' : 'var(--ok)'}">${(s.vIdle / 1000).toFixed(2)}V → ${(s.vMin / 1000).toFixed(2)}V</div>
+        <div class="kpi-sub">压降 ${s.vSag}mV · 收发 ${s.dTx}帧 · ${drTxt}</div>
+      </div>`;
+  }
+
+  function renderNotes() {
+    const f = flights.get(activeName);
+    if (!f) return;
+    const s = f.stats;
+    const nInfo = getNote(activeName);
+    const badge = document.getElementById('noteStageBadge');
+    badge.textContent = f.stage;
+    badge.className = 'fi-tag ' + (STAGE_CLASS[f.stage] || 'tag-usr');
+
+    document.getElementById('noteAutoSummary').innerHTML = `
+      <span>文件: <strong>${f.name}</strong> (${f.colCount}列 CSV)</span>
+      <span>有效帧: <strong>${s.uniqRows}</strong> (原始 ${s.totalRows})</span>
+      <span>地面基准: <strong>P=${s.p0.toFixed(2)}° R=${s.r0.toFixed(2)}°</strong></span>
+      <span>悬停区间: <strong>${s.tFly0.toFixed(2)}s ~ ${s.tFly1.toFixed(2)}s (${s.flyDur.toFixed(1)}s)</strong></span>
+      <span>操控: <strong>${s.hasStick ? '含右摇杆干预' : '全程脱手'}</strong></span>`;
+
+    document.getElementById('noteTitleInput').value = nInfo.title;
+    document.getElementById('noteEditor').value = nInfo.note;
+    document.getElementById('saveStatus').textContent = nInfo.edited ? '已加载本地自定义备注' : '默认工程复盘备注';
+  }
+
+  function updateInspector(row) {
+    const f = flights.get(activeName);
+    if (!f) return;
+    const rows = getActiveRows(f);
+    const r = row || rows[Math.min(rows.length - 1, Math.floor(rows.length * 0.65))];
+    if (!r) return;
+
+    document.getElementById('insFlightName').textContent = f.name.replace(/\.csv$/i, '');
+    document.getElementById('insTime').textContent = row ? `t = ${r.t.toFixed(2)} s (实时指针)` : `t = ${r.t.toFixed(2)} s (悬停示例帧)`;
+
+    // Update artificial horizon SVG
+    const pitchPx = Math.max(-20, Math.min(20, r.pitch * 1.1));
+    const rollDeg = Math.max(-45, Math.min(45, -r.roll));
+    document.getElementById('horizonGroup').setAttribute('transform', `rotate(${rollDeg.toFixed(1)}) translate(0, ${pitchPx.toFixed(1)})`);
+
+    document.getElementById('insVals').innerHTML = `
+      <span class="ins-kv"><span class="k">Pitch</span><span class="v" style="color:var(--pitch)">${r.pitch >= 0 ? '+' : ''}${r.pitch.toFixed(2)}°</span></span>
+      <span class="ins-kv"><span class="k">Roll</span><span class="v" style="color:var(--roll)">${r.roll >= 0 ? '+' : ''}${r.roll.toFixed(2)}°</span></span>
+      <span class="ins-kv"><span class="k">Yaw</span><span class="v" style="color:var(--yaw)">${r.yaw >= 0 ? '+' : ''}${r.yaw.toFixed(2)}°</span></span>
+      <span class="ins-kv"><span class="k">油门 LX</span><span class="v">${r.lx}%</span></span>
+      <span class="ins-kv"><span class="k">M1/M2/M3/M4</span><span class="v">${r.m1}/${r.m2}/${r.m3}/${r.m4}%</span></span>
+      <span class="ins-kv"><span class="k">摇杆 RX/RY</span><span class="v">${r.rx}/${r.ry}</span></span>
+      <span class="ins-kv"><span class="k">编码器 E</span><span class="v">${r.syaw}°</span></span>
+      <span class="ins-kv"><span class="k">电压</span><span class="v" style="color:${r.batt_mv < 3250 ? 'var(--warn)' : 'var(--ok)'}">${(r.batt_mv / 1000).toFixed(3)}V</span></span>
+      <span class="ins-kv"><span class="k">状态</span><span class="v">S${r.state} ${r.armed ? 'ARM' : 'DISARM'}</span></span>
+      <span class="ins-kv"><span class="k">停机码</span><span class="v">${DISARM_NAMES[r.dr] || r.dr}</span></span>`;
+  }
+
+  // Legends
+  function buildLegend(containerId, items) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    for (const it of items) {
+      const span = document.createElement('span');
+      span.className = 'leg-item' + (seriesVis[it.key] ? '' : ' off');
+      span.innerHTML = `<span class="swatch" style="background:${it.color}"></span><span>${it.label}</span>`;
+      span.onclick = () => {
+        seriesVis[it.key] = !seriesVis[it.key];
+        span.classList.toggle('off', !seriesVis[it.key]);
+        renderAllCharts();
+      };
+      el.appendChild(span);
+    }
+  }
+
+  function initLegends() {
+    buildLegend('attLegend', [
+      { key: 'pitch', label: 'Pitch 俯仰 (°)', color: '#38bdf8' },
+      { key: 'roll', label: 'Roll 翻滚 (°)', color: '#fb923c' },
+      { key: 'yaw', label: 'Yaw 偏航 (°)', color: '#a78bfa' }
+    ]);
+    buildLegend('motLegend', [
+      { key: 'lx', label: 'LX 油门', color: '#e2e8f0' },
+      { key: 'm1', label: 'M1 左前', color: '#38bdf8' },
+      { key: 'm2', label: 'M2 右前', color: '#34d399' },
+      { key: 'm3', label: 'M3 左后', color: '#fbbf24' },
+      { key: 'm4', label: 'M4 右后', color: '#f472b6' },
+      { key: 'rx', label: 'RX 右上下', color: '#94a3b8' },
+      { key: 'ry', label: 'RY 右左右', color: '#c084fc' }
+    ]);
+    buildLegend('pwrLegend', [
+      { key: 'batt', label: '电池电压 (V)', color: '#4ade80' },
+      { key: 'err', label: '累计错包增量', color: '#ef4444' }
+    ]);
+  }
+
+  // High-DPI Chart Renderer
+  const PAD = { l: 54, r: 54, t: 16, b: 26 };
+
+  function setupCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.floor(rect.width));
+    const h = Number(canvas.getAttribute('height'));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function getRange(rows) {
+    const t0 = rows[0].t, t1 = rows[rows.length - 1].t;
+    if (!viewRange) return [t0, Math.max(t0 + 0.5, t1)];
+    return [Math.max(t0, viewRange[0]), Math.min(t1, viewRange[1])];
+  }
+
+  function niceBounds(vals, minSpan = 2) {
+    if (!vals.length) return [-5, 5];
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (hi - lo < minSpan) {
+      const mid = (hi + lo) / 2;
+      lo = mid - minSpan / 2;
+      hi = mid + minSpan / 2;
+    }
+    const pad = (hi - lo) * 0.12;
+    return [lo - pad, hi + pad];
+  }
+
+  function drawGridAndAxes(ctx, w, h, tMin, tMax, yMin, yMax, yUnit, yRightBounds = null, hoverZone = null) {
+    const pw = w - PAD.l - PAD.r;
+    const ph = h - PAD.t - PAD.b;
+    const xOf = t => PAD.l + ((t - tMin) / (tMax - tMin)) * pw;
+    const yOf = v => PAD.t + (1 - (v - yMin) / (yMax - yMin)) * ph;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0c121b';
+    ctx.fillRect(0, 0, w, h);
+
+    // Highlight hover region (LX >= 40)
+    if (hoverZone && hoverZone[1] > hoverZone[0]) {
+      const x1 = Math.max(PAD.l, xOf(hoverZone[0]));
+      const x2 = Math.min(w - PAD.r, xOf(hoverZone[1]));
+      if (x2 > x1) {
+        ctx.fillStyle = '#38bdf812';
+        ctx.fillRect(x1, PAD.t, x2 - x1, ph);
+      }
+    }
+
+    // Horizontal grid lines
+    const yTicks = 5;
+    ctx.font = '11px "Segoe UI", monospace';
+    ctx.strokeStyle = '#1d293a';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= yTicks; i++) {
+      const frac = i / yTicks;
+      const y = PAD.t + frac * ph;
+      const val = yMax - frac * (yMax - yMin);
+      ctx.beginPath(); ctx.moveTo(PAD.l, y); ctx.lineTo(w - PAD.r, y); ctx.stroke();
+      ctx.fillStyle = '#7c8fa9';
+      ctx.textAlign = 'right';
+      ctx.fillText(val.toFixed(yUnit === 'V' ? 2 : 1) + yUnit, PAD.l - 6, y + 3.5);
+      if (yRightBounds) {
+        const rv = yRightBounds[1] - frac * (yRightBounds[1] - yRightBounds[0]);
+        ctx.fillStyle = '#a78bfa';
+        ctx.textAlign = 'left';
+        ctx.fillText(rv.toFixed(1) + '°', w - PAD.r + 6, y + 3.5);
+      }
+    }
+
+    // Zero line if inside range
+    if (yMin < 0 && yMax > 0) {
+      const zy = yOf(0);
+      ctx.strokeStyle = '#334863';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(PAD.l, zy); ctx.lineTo(w - PAD.r, zy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Vertical time ticks
+    const xTicks = Math.min(10, Math.max(4, Math.floor(pw / 95)));
+    for (let i = 0; i <= xTicks; i++) {
+      const t = tMin + (i / xTicks) * (tMax - tMin);
+      const x = xOf(t);
+      ctx.strokeStyle = '#1a2535';
+      ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, h - PAD.b); ctx.stroke();
+      ctx.fillStyle = '#7c8fa9';
+      ctx.textAlign = 'center';
+      ctx.fillText(t.toFixed(1) + 's', x, h - 8);
+    }
+
+    // Border box
+    ctx.strokeStyle = '#263448';
+    ctx.strokeRect(PAD.l, PAD.t, pw, ph);
+
+    return { pw, ph, xOf, yOf };
+  }
+
+  function plotLine(ctx, rows, xOf, yOf, getter, color, width = 1.8, dash = []) {
+    if (rows.length < 2) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(PAD.l, PAD.t, ctx.canvas.width, ctx.canvas.height); // clipped properly below
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    let started = false;
+    for (const r of rows) {
+      const x = xOf(r.t);
+      const y = yOf(getter(r));
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCrosshair(ctx, w, h, xOf) {
+    if (hoverT === null) return;
+    const x = xOf(hoverT);
+    if (x < PAD.l || x > w - PAD.r) return;
+    ctx.save();
+    ctx.strokeStyle = '#e2e8f088';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(x, PAD.t); ctx.lineTo(x, h - PAD.b); ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderAllCharts() {
+    const f = flights.get(activeName);
+    if (!f) return;
+    const rows = getActiveRows(f);
+    if (rows.length < 2) return;
+    const [tMin, tMax] = getRange(rows);
+    const visRows = rows.filter(r => r.t >= tMin - 0.5 && r.t <= tMax + 0.5);
+    const hoverZone = f.stats.flyDur > 0.1 ? [f.stats.tFly0, f.stats.tFly1] : null;
+
+    document.getElementById('zoomInfo').textContent = viewRange
+      ? `${tMin.toFixed(2)}s ~ ${tMax.toFixed(2)}s (已缩放)`
+      : `全时段 ${tMin.toFixed(1)}s ~ ${tMax.toFixed(1)}s`;
+    document.getElementById('attBaselineText').textContent =
+      `地面基准：Pitch ${f.stats.p0.toFixed(2)}° / Roll ${f.stats.r0.toFixed(2)}°`;
+
+    // ---- Chart 1: Attitude ----
+    {
+      const { ctx, w, h } = setupCanvas(document.getElementById('chartAtt'));
+      const leftVals = [];
+      if (seriesVis.pitch) leftVals.push(...visRows.map(r => r.pitch));
+      if (seriesVis.roll) leftVals.push(...visRows.map(r => r.roll));
+      if (seriesVis.yaw && !yawRightAxis) leftVals.push(...visRows.map(r => r.yaw));
+
+      // Include compare flight in bounds if active
+      let cmpRows = null;
+      if (compareName && flights.has(compareName)) {
+        const cf = flights.get(compareName);
+        const dtShift = f.stats.tFly0 - cf.stats.tFly0;
+        cmpRows = getActiveRows(cf).map(r => ({ t: r.t + dtShift, val: r[compareAxis] }))
+          .filter(r => r.t >= tMin - 0.5 && r.t <= tMax + 0.5);
+        if (!(compareAxis === 'yaw' && yawRightAxis)) {
+          leftVals.push(...cmpRows.map(r => r.val));
+        }
+      }
+      if (showBaseline) {
+        if (seriesVis.pitch) leftVals.push(f.stats.p0);
+        if (seriesVis.roll) leftVals.push(f.stats.r0);
+      }
+
+      const [yMin, yMax] = niceBounds(leftVals.length ? leftVals : [-5, 5], 3);
+      let yawBounds = null;
+      if (seriesVis.yaw && yawRightAxis) {
+        const yVals = visRows.map(r => r.yaw);
+        if (cmpRows && compareAxis === 'yaw') yVals.push(...cmpRows.map(r => r.val));
+        yawBounds = niceBounds(yVals, 4);
+      }
+
+      const { ph, xOf, yOf } = drawGridAndAxes(ctx, w, h, tMin, tMax, yMin, yMax, '°', yawBounds, hoverZone);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, ph); ctx.clip();
+
+      if (showBaseline) {
+        if (seriesVis.pitch) {
+          ctx.strokeStyle = '#38bdf866'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1;
+          const yp = yOf(f.stats.p0);
+          ctx.beginPath(); ctx.moveTo(PAD.l, yp); ctx.lineTo(w - PAD.r, yp); ctx.stroke();
+        }
+        if (seriesVis.roll) {
+          ctx.strokeStyle = '#fb923c66'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1;
+          const yr = yOf(f.stats.r0);
+          ctx.beginPath(); ctx.moveTo(PAD.l, yr); ctx.lineTo(w - PAD.r, yr); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      }
+
+      if (seriesVis.yaw) {
+        const yOfYaw = yawBounds
+          ? (v => PAD.t + (1 - (v - yawBounds[0]) / (yawBounds[1] - yawBounds[0])) * ph)
+          : yOf;
+        plotLine(ctx, visRows, xOf, yOfYaw, r => r.yaw, '#a78bfa', 1.6);
+      }
+      if (seriesVis.pitch) plotLine(ctx, visRows, xOf, yOf, r => r.pitch, '#38bdf8', 2.0);
+      if (seriesVis.roll) plotLine(ctx, visRows, xOf, yOf, r => r.roll, '#fb923c', 2.1);
+
+      if (cmpRows && cmpRows.length > 1) {
+        const yOfCmp = (compareAxis === 'yaw' && yawBounds)
+          ? (v => PAD.t + (1 - (v - yawBounds[0]) / (yawBounds[1] - yawBounds[0])) * ph)
+          : yOf;
+        plotLine(ctx, cmpRows, xOf, yOfCmp, r => r.val, '#facc15', 1.8, [6, 4]);
+        // Label compare overlay
+        ctx.fillStyle = '#facc15';
+        ctx.font = '11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`--- 对比: ${compareName.replace(/\.csv$/i, '')} (${compareAxis.toUpperCase()}, 离地对齐)`, PAD.l + 8, PAD.t + 14);
+      }
+      ctx.restore();
+      drawCrosshair(ctx, w, h, xOf);
+    }
+
+    // ---- Chart 2: Motors & Sticks ----
+    {
+      const { ctx, w, h } = setupCanvas(document.getElementById('chartMot'));
+      const vals = [0];
+      for (const k of ['lx', 'm1', 'm2', 'm3', 'm4', 'rx', 'ry']) {
+        if (seriesVis[k]) vals.push(...visRows.map(r => r[k]));
+      }
+      const yMax = Math.min(105, Math.max(55, Math.ceil(Math.max(...vals) / 10) * 10 + 5));
+      const { ph, xOf, yOf } = drawGridAndAxes(ctx, w, h, tMin, tMax, 0, yMax, '%', null, hoverZone);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, ph); ctx.clip();
+      if (seriesVis.rx) plotLine(ctx, visRows, xOf, yOf, r => r.rx, '#94a3b8', 1.3, [4, 3]);
+      if (seriesVis.ry) plotLine(ctx, visRows, xOf, yOf, r => r.ry, '#c084fc', 1.3, [4, 3]);
+      if (seriesVis.m1) plotLine(ctx, visRows, xOf, yOf, r => r.m1, '#38bdf8', 1.5);
+      if (seriesVis.m2) plotLine(ctx, visRows, xOf, yOf, r => r.m2, '#34d399', 1.5);
+      if (seriesVis.m3) plotLine(ctx, visRows, xOf, yOf, r => r.m3, '#fbbf24', 1.5);
+      if (seriesVis.m4) plotLine(ctx, visRows, xOf, yOf, r => r.m4, '#f472b6', 1.5);
+      if (seriesVis.lx) plotLine(ctx, visRows, xOf, yOf, r => r.lx, '#e2e8f0', 2.0, [5, 3]);
+      ctx.restore();
+      drawCrosshair(ctx, w, h, xOf);
+    }
+
+    // ---- Chart 3: Battery & Link ----
+    {
+      const { ctx, w, h } = setupCanvas(document.getElementById('chartPwr'));
+      const bVals = visRows.map(r => r.batt_mv / 1000).filter(v => v > 1.5);
+      bVals.push(3.20);
+      const [yMin, yMax] = niceBounds(bVals.length ? bVals : [3.1, 4.1], 0.5);
+      const { ph, xOf, yOf } = drawGridAndAxes(ctx, w, h, tMin, tMax, yMin, yMax, 'V', null, hoverZone);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, ph); ctx.clip();
+
+      // 3.20V low battery line
+      const y32 = yOf(3.20);
+      ctx.strokeStyle = '#ef444499'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(PAD.l, y32); ctx.lineTo(w - PAD.r, y32); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fca5a5'; ctx.font = '10.5px "Segoe UI", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('3.20V 解锁低压保护线', PAD.l + 6, y32 - 4);
+
+      if (seriesVis.batt) {
+        plotLine(ctx, visRows.filter(r => r.batt_mv > 1500), xOf, yOf, r => r.batt_mv / 1000, '#4ade80', 2.0);
+      }
+      if (seriesVis.err) {
+        const e0 = rows[0].err;
+        const eMax = Math.max(1, ...visRows.map(r => r.err - e0));
+        const yOfErr = v => PAD.t + (1 - v / eMax) * ph;
+        plotLine(ctx, visRows, xOf, yOfErr, r => r.err - e0, '#ef4444', 1.4);
+      }
+      ctx.restore();
+      drawCrosshair(ctx, w, h, xOf);
+    }
+  }
+
+  // Synced Chart Interactions (Hover, Wheel Zoom, Drag Pan)
+  function attachChartInteractions(canvas) {
+    const getTFromEvent = e => {
+      const f = flights.get(activeName);
+      if (!f) return null;
+      const rows = getActiveRows(f);
+      const [tMin, tMax] = getRange(rows);
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const pw = rect.width - PAD.l - PAD.r;
+      const frac = Math.max(0, Math.min(1, (x - PAD.l) / pw));
+      return tMin + frac * (tMax - tMin);
+    };
+
+    canvas.addEventListener('mousemove', e => {
+      const f = flights.get(activeName);
+      if (!f) return;
+      const rows = getActiveRows(f);
+      if (isDragging && dragStartRange) {
+        const rect = canvas.getBoundingClientRect();
+        const pw = rect.width - PAD.l - PAD.r;
+        const dx = e.clientX - dragStartX;
+        const span = dragStartRange[1] - dragStartRange[0];
+        const shift = -(dx / pw) * span;
+        const full0 = rows[0].t, full1 = rows[rows.length - 1].t;
+        let a = dragStartRange[0] + shift, b = dragStartRange[1] + shift;
+        if (a < full0) { b += (full0 - a); a = full0; }
+        if (b > full1) { a -= (b - full1); b = full1; }
+        viewRange = [Math.max(full0, a), Math.min(full1, b)];
+        renderAllCharts();
+        return;
+      }
+      const t = getTFromEvent(e);
+      hoverT = t;
+      // Binary-like nearest frame search
+      let best = rows[0], bestD = Infinity;
+      for (const r of rows) {
+        const d = Math.abs(r.t - t);
+        if (d < bestD) { bestD = d; best = r; }
+      }
+      updateInspector(best);
+      renderAllCharts();
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      if (!isDragging) { hoverT = null; renderAllCharts(); }
+    });
+
+    canvas.addEventListener('mousedown', e => {
+      const f = flights.get(activeName);
+      if (!f) return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartRange = getRange(getActiveRows(f));
+    });
+
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      const f = flights.get(activeName);
+      if (!f) return;
+      const rows = getActiveRows(f);
+      const full0 = rows[0].t, full1 = rows[rows.length - 1].t;
+      const [tMin, tMax] = getRange(rows);
+      const tCur = getTFromEvent(e);
+      const factor = e.deltaY < 0 ? 0.78 : 1.28;
+      const newSpan = Math.max(1.0, Math.min(full1 - full0, (tMax - tMin) * factor));
+      const ratio = (tCur - tMin) / (tMax - tMin);
+      let a = tCur - ratio * newSpan;
+      let b = a + newSpan;
+      if (a < full0) { b += (full0 - a); a = full0; }
+      if (b > full1) { a -= (b - full1); b = full1; }
+      viewRange = (b - a >= (full1 - full0) - 0.05) ? null : [Math.max(full0, a), Math.min(full1, b)];
+      renderAllCharts();
+    }, { passive: false });
+  }
+
+  window.addEventListener('mouseup', () => { isDragging = false; dragStartRange = null; });
+  window.addEventListener('resize', () => renderAllCharts());
+
+  // File Import Handlers
+  async function importFiles(fileList) {
+    let added = 0, lastAdded = null;
+    for (const file of fileList) {
+      if (!file.name.toLowerCase().endsWith('.csv')) continue;
+      const text = await file.text();
+      const existing = flights.get(file.name);
+      const ok = addFlight({
+        name: file.name,
+        csv: text,
+        stage: existing ? existing.stage : '自定义导入',
+        title: existing ? existing.defaultTitle : file.name.replace(/\.csv$/i, ''),
+        defaultNote: existing ? existing.defaultNote : ''
+      });
+      if (ok) { added++; lastAdded = file.name; }
+    }
+    if (added > 0) {
+      renderStageChips();
+      renderFlightList();
+      selectFlight(lastAdded);
+    }
+  }
+
+  const fileInput = document.getElementById('fileInput');
+  const dropzone = document.getElementById('dropzone');
+  document.getElementById('btnImportTop').onclick = () => fileInput.click();
+  dropzone.onclick = () => fileInput.click();
+  fileInput.onchange = e => { importFiles(e.target.files); fileInput.value = ''; };
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault(); dropzone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) importFiles(e.dataTransfer.files);
+  });
+
+  // Controls
+  document.getElementById('searchInput').oninput = e => { searchQuery = e.target.value; renderFlightList(); };
+  document.getElementById('compareSelect').onchange = e => { compareName = e.target.value; renderAllCharts(); };
+  document.getElementById('compareAxis').onchange = e => { compareAxis = e.target.value; renderAllCharts(); };
+  document.getElementById('chkDedup').onchange = e => { dedupSeq = e.target.checked; renderAllCharts(); };
+  document.getElementById('chkBaseline').onchange = e => { showBaseline = e.target.checked; renderAllCharts(); };
+  document.getElementById('chkYawRight').onchange = e => { yawRightAxis = e.target.checked; renderAllCharts(); };
+  document.getElementById('btnResetZoom').onclick = () => { viewRange = null; renderAllCharts(); };
+
+  // Note editing & export
+  let saveTimer = null;
+  const triggerSave = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      if (!activeName) return;
+      saveNote(activeName, document.getElementById('noteTitleInput').value, document.getElementById('noteEditor').value);
+    }, 250);
+  };
+  document.getElementById('noteTitleInput').oninput = triggerSave;
+  document.getElementById('noteEditor').oninput = triggerSave;
+
+  document.getElementById('btnResetNote').onclick = () => {
+    if (!activeName) return;
+    delete savedNotes[activeName];
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedNotes)); } catch (e) {}
+    renderNotes();
+    renderFlightList();
+  };
+
+  document.getElementById('btnCopyMd').onclick = async () => {
+    const f = flights.get(activeName);
+    if (!f) return;
+    const s = f.stats, n = getNote(activeName);
+    const md = `### ${f.name} — ${n.title}\n- **阶段**：${f.stage} | **悬停**：${s.flyDur.toFixed(1)}s（${s.hasStick ? '含打杆' : '纯脱手'}）\n- **姿态均值**：Pitch ${s.pAvg.toFixed(2)}°（基准 ${s.p0.toFixed(2)}°）、Roll ${s.rAvg.toFixed(2)}°（基准 ${s.r0.toFixed(2)}°）、Yaw [${s.yMin.toFixed(1)}°..${s.yMax.toFixed(1)}°]\n- **电压与链路**：${(s.vIdle / 1000).toFixed(2)}V → ${(s.vMin / 1000).toFixed(2)}V（压降 ${s.vSag}mV），错包 ${s.dErr}\n- **备注**：${n.note}\n`;
+    try {
+      await navigator.clipboard.writeText(md);
+      document.getElementById('saveStatus').textContent = '已复制 Markdown 到剪贴板';
+    } catch (e) {
+      prompt('复制以下 Markdown：', md);
+    }
+  };
+
+  document.getElementById('btnExportNotes').onclick = () => {
+    const out = {};
+    for (const name of sortFlightNames([...flights.keys()])) {
+      const n = getNote(name);
+      out[name] = { title: n.title, note: n.note };
+    }
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'safetyv2_flight_notes.json';
+    a.click();
+  };
+
+  const noteImportInput = document.getElementById('noteImportInput');
+  document.getElementById('btnImportNotes').onclick = () => noteImportInput.click();
+  noteImportInput.onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const obj = JSON.parse(await file.text());
+      Object.assign(savedNotes, obj);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedNotes));
+      renderFlightList();
+      renderNotes();
+      document.getElementById('saveStatus').textContent = '备注 JSON 导入成功';
+    } catch (err) {
+      alert('导入失败：JSON 格式不正确');
+    }
+    noteImportInput.value = '';
+  };
+
+  // Modal
+  const modal = document.getElementById('formatModal');
+  document.getElementById('btnFormatHelp').onclick = () => modal.classList.add('open');
+  document.getElementById('btnCloseModal').onclick = () => modal.classList.remove('open');
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+
+  // Boot
+  initLegends();
+  ['chartAtt', 'chartMot', 'chartPwr'].forEach(id => attachChartInteractions(document.getElementById(id)));
+
+  if (Array.isArray(window.PRELOADED_FLIGHTS)) {
+    for (const item of window.PRELOADED_FLIGHTS) addFlight(item);
+  }
+  renderStageChips();
+  renderFlightList();
+  // Default select Flight #37 (most impressive 7s cold-boot log) or last available
+  const defaultName = flights.has('flight_log_37.csv')
+    ? 'flight_log_37.csv'
+    : sortFlightNames([...flights.keys()]).slice(-1)[0];
+  if (defaultName) selectFlight(defaultName);
+})();
+</script>
+</body>
+</html>

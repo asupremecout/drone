@@ -179,6 +179,11 @@ int LinkFlightFresh(void){return flightTelem.seq!=0 && ticks-flightTelem.tick<10
 int16_t LinkFlightPitch(void){return flightTelem.pitch_cdeg;}
 int16_t LinkFlightRoll(void){return flightTelem.roll_cdeg;}
 int16_t LinkFlightYaw(void){return flightTelem.yaw_cdeg;}
+uint16_t LinkFlightDistMm(void){return 0u;}
+uint8_t LinkFlightAvgPwm(void){
+    return (uint8_t)(((uint16_t)flightTelem.pwm[0]+flightTelem.pwm[1]+
+                      flightTelem.pwm[2]+flightTelem.pwm[3]+2u)/4u);
+}
 static void disconnect(void){
     if(lastWireLen && lastWire[0]==SHORT_CONTROL)flightTelem.remReason=DR_REM_DROP;
     paired=waiting=haveReport=lastWireLen=retries=0;permit=0;

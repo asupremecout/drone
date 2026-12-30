@@ -103,6 +103,12 @@ volatile struct {
     uint16_t batt_mv;
     uint8_t  state,flags,pwm[4],remReason,retryTotal;
 } flightTelem;
+volatile struct {
+    uint16_t dist_mm;
+    int16_t  vx_cmps,vy_cmps,pcorr_cdeg,rcorr_cdeg;
+    int8_t   alt_pwm_half;
+    uint8_t  ft_flags;
+} flightNavTelem;
 
 static int dynamicAck;
 static uint8_t report[MOT_ACK_LEN], reportPending;
@@ -142,6 +148,11 @@ int LinkFlightFresh(void){return flightTelem.seq!=0 && ticks-flightTelem.tick<10
 int16_t LinkFlightPitch(void){return flightTelem.pitch_cdeg;}
 int16_t LinkFlightRoll(void){return flightTelem.roll_cdeg;}
 int16_t LinkFlightYaw(void){return flightTelem.yaw_cdeg;}
+uint16_t LinkFlightDistMm(void){return flightNavTelem.dist_mm;}
+uint8_t LinkFlightAvgPwm(void){
+    return (uint8_t)(((uint16_t)flightTelem.pwm[0]+flightTelem.pwm[1]+
+                      flightTelem.pwm[2]+flightTelem.pwm[3]+2u)/4u);
+}
 void LinkLost(int wasArmed){
     paired=0;
     if(wasArmed) flightTelem.remReason=DR_REM_DROP;
@@ -204,10 +215,11 @@ uint8_t Send(uint8_t *buf){
                     linkStats.lastRx=ticks;
                     linkStats.matched++;
                 }
-            }else if(wid==TEL_ACK_LEN){
+            }else if(wid==TEL_ACK_LEN || wid==18u){
                 uint8_t a[TEL_ACK_LEN];
-                Receive_NRF24L01_Buf(R_RX_PAYLOAD,a,TEL_ACK_LEN);
-                if(a[0]==TEL_MAGIC && get16(a+16)==crc16(a,16)){
+                Receive_NRF24L01_Buf(R_RX_PAYLOAD,a,wid);
+                uint8_t clen=(uint8_t)(wid-2u);
+                if(a[0]==TEL_MAGIC && get16(a+clen)==crc16(a,clen)){
                     flightTelem.state=a[2];
                     flightTelem.flags=a[3];
                     if(a[3]&1u) flightTelem.remReason=DR_NONE;
@@ -216,10 +228,19 @@ uint8_t Send(uint8_t *buf){
                     flightTelem.yaw_cdeg=(int16_t)get16(a+8);
                     flightTelem.batt_mv=get16(a+10);
                     memcpy((void*)flightTelem.pwm,a+12,4);
+                    if(wid==TEL_ACK_LEN){
+                        flightNavTelem.dist_mm=get16(a+16);
+                        flightNavTelem.vx_cmps=(int16_t)get16(a+18);
+                        flightNavTelem.vy_cmps=(int16_t)get16(a+20);
+                        flightNavTelem.pcorr_cdeg=(int16_t)get16(a+22);
+                        flightNavTelem.rcorr_cdeg=(int16_t)get16(a+24);
+                        flightNavTelem.alt_pwm_half=(int8_t)a[26];
+                        flightNavTelem.ft_flags=a[27];
+                    }
                     flightTelem.tick=ticks;
                     flightTelem.seq++;
                     linkStats.validFrames++;
-                    linkStats.rxBytes+=TEL_ACK_LEN;
+                    linkStats.rxBytes+=wid;
                     linkStats.lastRx=ticks;
                     linkStats.matched++;
                 }else{

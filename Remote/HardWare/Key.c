@@ -1,4 +1,5 @@
 #include "Protocol.h"
+#include "RadioLink.h"
 #include <stdint.h>
 #include "Delay.h"
 #include "stm32f10x.h"                  // Device header
@@ -111,6 +112,60 @@ void KeyNum(void)
 			}else if(holdEnable && Key_NumberCurr==2){
 				holdTarget=(holdTarget>=5u)?(holdTarget-5u):0u;
 				Key_LED=2;
+			}else if(!holdEnable && Key_NumberCurr==8){
+				/* 起飞/飞行中再按一次解锁键(K8)：锁定当前油门实现激光定高 */
+				if(autoLandMode){
+					if(landThr>=36u){
+						autoLandMode=0;
+						thrLockMode=1;
+						thrLockVal=landThr;
+						Key_LED=8;
+					}
+				}else if(!thrLockMode){
+					uint8_t cur=(LX<=0)?0u:(LX>=100?100u:(uint8_t)LX);
+					if(cur>=35u){
+						if(cur>70u) cur=70u;
+						thrLockVal=cur;
+						thrLockMode=1;
+						Key_LED=8;
+					}
+				}else{
+					/* 摇杆回到锁定值附近(±6%)再按K8安全切回手动，防止摇杆归零时误按坠机 */
+					int diff=(int)LX-(int)thrLockVal;
+					if(diff>=-6 && diff<=6){
+						thrLockMode=0;
+						Key_LED=8;
+					}
+				}
+			}else if(Key_NumberCurr==5){
+				/* 起飞/飞行中按返回键(K5)：一键平滑自动降落并在触地后自动上锁 */
+				if(!autoLandMode){
+					uint8_t cur=holdEnable ? (uint8_t)(holdCurrent>HOLD_MAX?HOLD_MAX:holdCurrent)
+					          : (thrLockMode ? thrLockVal
+					          : ((LX<=0)?0u:(LX>=100?100u:(uint8_t)LX)));
+					if(cur<30u){
+						Lock=1; thrLockMode=0; autoLandMode=0; thrLockVal=0; landThr=0;
+						holdTarget=0; holdCurrent=0; Key_LED=7;
+					}else{
+						uint8_t base=cur;
+						if(LinkFlightFresh()){
+							uint8_t avg=LinkFlightAvgPwm();
+							if(avg>=38u && avg<base) base=avg;
+						}
+						if(base>62u) base=62u;
+						landThr=(base>36u)?(uint8_t)(base-2u):34u;
+						thrLockMode=0;
+						holdTarget=0;
+						autoLandMode=1;
+						Key_LED=5;
+					}
+				}
+			}else if(thrLockMode && !holdEnable && Key_NumberCurr==1){
+				if(thrLockVal<70u) thrLockVal++;
+				Key_LED=1;
+			}else if(thrLockMode && !holdEnable && Key_NumberCurr==2){
+				if(thrLockVal>35u) thrLockVal--;
+				Key_LED=2;
 			}
 			return;
 		}
@@ -129,6 +184,11 @@ void KeyNum(void)
 					OLED_Choose_Data[OLED_Choose_Page] =1;
 					break;
 				case 3://PID数据（飞控PID调整）
+					OLED_Choose_Data[OLED_Choose_Page]--;
+				  if(OLED_Choose_Data[OLED_Choose_Page] <1) 
+					OLED_Choose_Data[OLED_Choose_Page] =1;
+					break;
+				case 4://NAV数据（光流与激光定高专属页）
 					OLED_Choose_Data[OLED_Choose_Page]--;
 				  if(OLED_Choose_Data[OLED_Choose_Page] <1) 
 					OLED_Choose_Data[OLED_Choose_Page] =1;
@@ -155,12 +215,23 @@ void KeyNum(void)
 				 if(OLED_Choose_Data[OLED_Choose_Page] >24) 
 					OLED_Choose_Data[OLED_Choose_Page] =24;
 					break;
+				case 4://NAV数据（光流与激光定高专属页）
+					OLED_Choose_Data[OLED_Choose_Page]++;
+				 if(OLED_Choose_Data[OLED_Choose_Page] >11) 
+					OLED_Choose_Data[OLED_Choose_Page] =11;
+					break;
 			}
 						
 			Key_LED=2;
 		}
-	  else if(Key_NumberCurr==3)//数值减
+	  else if(Key_NumberCurr==3)//数值减（主菜单下为一键偏航归零）
 		{			
+			if(OLED_Choose_Page==0)
+			{
+				yawResetReq=1u;
+				Key_LED=3;
+				return;
+			}
 			switch(OLED_Choose_Page==2 ? OLED_Choose_Data[2] : 0)
 			{
 				case 1://选择精度
@@ -175,7 +246,7 @@ void KeyNum(void)
 					fly_roll_zero-=Tuning_precision[Tuning_precision_index];
 					break;
 				case 4:
-					fly_yaw_zero=1;
+					yawResetReq=1u;
 					break;
 			}
 			
@@ -268,9 +339,31 @@ void KeyNum(void)
 				  if(yaw_gyro_balance_Kd<0) yaw_gyro_balance_Kd=0;
 					break;
 			}
+			switch(OLED_Choose_Page==4 ? OLED_Choose_Data[4] : 0)
+			{
+				//光流定点 (1..5)
+				case 1: flow_en = (flow_en>=0.5f)?0.0f:1.0f; break;
+				case 2: flow_kp -= 0.5f; if(flow_kp<0) flow_kp=0; break;
+				case 3: flow_ki -= 0.2f; if(flow_ki<0) flow_ki=0; break;
+				case 4: flow_max_deg -= 0.5f; if(flow_max_deg<0) flow_max_deg=0; break;
+				case 5: flow_min_cm -= 1.0f; if(flow_min_cm<4.0f) flow_min_cm=4.0f; break;
+				//激光定高 (6..11)
+				case 6: alt_en = (alt_en>=0.5f)?0.0f:1.0f; break;
+				case 7: alt_min_cm -= 1.0f; if(alt_min_cm<6.0f) alt_min_cm=6.0f; break;
+				case 8: alt_kp -= 20.0f; if(alt_kp<0) alt_kp=0; break;
+				case 9: alt_ki -= 20.0f; if(alt_ki<0) alt_ki=0; break;
+				case 10: alt_kd -= 20.0f; if(alt_kd<0) alt_kd=0; break;
+				case 11: alt_max_pwm -= 20.0f; if(alt_max_pwm<0) alt_max_pwm=0; break;
+			}
 		}
-	  else if(Key_NumberCurr==4)//数值加
+	  else if(Key_NumberCurr==4)//数值加（主菜单下同样支持一键偏航归零）
 		{
+			if(OLED_Choose_Page==0)
+			{
+				yawResetReq=1u;
+				Key_LED=4;
+				return;
+			}
 			switch(OLED_Choose_Page==2 ? OLED_Choose_Data[2] : 0)
 			{
 				case 1://选择精度
@@ -285,7 +378,7 @@ void KeyNum(void)
 					fly_roll_zero+=Tuning_precision[Tuning_precision_index];
 					break;
 				case 4:
-					fly_yaw_zero=1;
+					yawResetReq=1u;
 					break;
 			}
 			switch(OLED_Choose_Page==3 ? OLED_Choose_Data[3] : 0)
@@ -359,6 +452,22 @@ void KeyNum(void)
 					yaw_gyro_balance_Kd+=Tuning_precision[Tuning_precision_index];
 					break;
 			}
+			switch(OLED_Choose_Page==4 ? OLED_Choose_Data[4] : 0)
+			{
+				//光流定点 (1..5)
+				case 1: flow_en = (flow_en>=0.5f)?0.0f:1.0f; break;
+				case 2: flow_kp += 0.5f; if(flow_kp>20.0f) flow_kp=20.0f; break;
+				case 3: flow_ki += 0.2f; if(flow_ki>10.0f) flow_ki=10.0f; break;
+				case 4: flow_max_deg += 0.5f; if(flow_max_deg>8.0f) flow_max_deg=8.0f; break;
+				case 5: flow_min_cm += 1.0f; if(flow_min_cm>50.0f) flow_min_cm=50.0f; break;
+				//激光定高 (6..11)
+				case 6: alt_en = (alt_en>=0.5f)?0.0f:1.0f; break;
+				case 7: alt_min_cm += 1.0f; if(alt_min_cm>50.0f) alt_min_cm=50.0f; break;
+				case 8: alt_kp += 20.0f; if(alt_kp>1000.0f) alt_kp=1000.0f; break;
+				case 9: alt_ki += 20.0f; if(alt_ki>500.0f) alt_ki=500.0f; break;
+				case 10: alt_kd += 20.0f; if(alt_kd>500.0f) alt_kd=500.0f; break;
+				case 11: alt_max_pwm += 20.0f; if(alt_max_pwm>400.0f) alt_max_pwm=400.0f; break;
+			}
 
 		}
  
@@ -381,11 +490,12 @@ void KeyNum(void)
 		}
 	  else if(Key_NumberCurr==6) /*确认按键*/
 		{
-			/*俯仰机械零点重置*/
-			if(OLED_Choose_Data[2]==4)
+			/*偏航角一键归零*/
+			if(OLED_Choose_Page==2 && OLED_Choose_Data[2]==4)
 			{
-				fly_yaw_zero++;
-				if(fly_yaw_zero>100) fly_yaw_zero=0;
+				yawResetReq=1u;
+				Key_LED=11;
+				return;
 			}
 			
   		if(OLED_Choose_Row>=sizeof OLED_Choose_Data) return;

@@ -25,6 +25,8 @@ int LinkFlightFresh(void);
 int16_t LinkFlightPitch(void);
 int16_t LinkFlightRoll(void);
 int16_t LinkFlightYaw(void);
+uint16_t LinkFlightDistMm(void);
+uint8_t LinkFlightAvgPwm(void);
 #else
 int LinkReceive(uint8_t *p);
 void LinkReply(const uint8_t *p);
@@ -45,6 +47,8 @@ int LinkFlightFresh(void);
 int16_t LinkFlightPitch(void);
 int16_t LinkFlightRoll(void);
 int16_t LinkFlightYaw(void);
+uint16_t LinkFlightDistMm(void);
+uint8_t LinkFlightAvgPwm(void);
 void LinkLost(int wasArmed);
 #else
 void LinkConfirm(const uint8_t *p,const uint8_t *tel);

@@ -10,6 +10,7 @@
 #include "Data_Proc.h"
 #include "PowerDetection.h"
 #include "LED.h"
+#include "FlowTof.h"
 
 
 #include "Protocol.h"
@@ -41,8 +42,7 @@ int main(void){
     uint32_t ctrl=0,adc=0,imu=0,disp=0,feed=0;
     Motor_Init();
     LED_Init();
-    Delay_ms(150);  // Let the OLED supply settle with all four PWM channels at zero.
-    OLED_Init();
+    Delay_ms(50);
 #if !LINK_USART
     LinkInit();
 #endif
@@ -65,6 +65,7 @@ int main(void){
         for(;;){LED_Light(1);Delay_ms(100);LED_Light(0);Delay_ms(100);}
     }
     Timer_Init();
+    FlowTof_Init();
 #if LINK_USART
     LinkInit();
 #endif
@@ -79,16 +80,13 @@ int main(void){
     }
     for(;;){
         Data_Receive();
+        FlowTof_Poll();
         if(ticks-adc>=10){adc=ticks;Power_Sample();}
         if(ticks-imu>=4){imu=ticks;Attitude_Data_Proc();}
         if(ticks-ctrl>=4){ctrl=ticks;Data_Proc();}
         int state=Flight_State();
         LED_Light(state==6 || (ticks/(state==5?500u:100u))%2);
-        if(ticks-disp>=250){
-            disp=ticks;
-            OLED_Printf(0,0,OLED_6X8,"S%d %04dmV   ",state,(int)(Battery_average*1000));
-            OLED_UpdateArea(0,0,80,8);
-        }
+        (void)disp;
         if(ticks!=feed){feed=ticks;IWDG_ReloadCounter();}
     }
 }

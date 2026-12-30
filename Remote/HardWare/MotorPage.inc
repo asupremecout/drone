@@ -33,7 +33,7 @@ void MotEncoder(int16_t delta){
 static void motExit(void){
     motCancel();mot.changed=1;
     LinkBench(0);
-    OLED_Choose_Row=4;OLED_Choose_Page=0;
+    OLED_Choose_Row=5;OLED_Choose_Page=0;
     Key_Num=0;Lock=1;Key_LED=7;
 }
 int MotKey(uint8_t event,uint8_t raw,uint8_t stable){
